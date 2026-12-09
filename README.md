@@ -1,137 +1,100 @@
-<div align="center">
-
-<img src="site/assets/icon.png" width="112" height="112" alt="Cashly app icon">
-
-# Cashly
-
-**Know where your money goes before the month ends.**
-
-A private budget app for iPhone and iPad: budgets with a pace bar, expenses in three taps,<br>
-forecasts for the month and a Journey that turns good money habits into a game.
-
-[Website](https://cashly.byescaleira.com) · [App Store](https://apps.apple.com/app/id6821986667) · [Support](https://cashly.byescaleira.com/support) · [Privacy](https://cashly.byescaleira.com/privacy)
-
-![Platforms](https://img.shields.io/badge/iOS%20·%20iPadOS-27-c2602a?style=flat-square&logo=apple&logoColor=white)
-![Swift](https://img.shields.io/badge/Swift-6-c2602a?style=flat-square&logo=swift&logoColor=white)
-![SwiftUI](https://img.shields.io/badge/SwiftUI%20·%20SwiftData%20·%20CloudKit-5f7a2e?style=flat-square)
-![Languages](https://img.shields.io/badge/languages-10-3d5f86?style=flat-square)
-![Privacy](https://img.shields.io/badge/privacy-Data%20Not%20Collected-2a7069?style=flat-square)
-
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/header-dark.svg">
+  <img src="docs/readme/header-light.svg" alt="Cashly. Know where your money goes before the month ends" width="100%">
+</picture>
 
 <p align="center">
-  <img src="docs/app-store/media/iphone/01-pace.png" width="19%" alt="Budgets on pace">
-  <img src="docs/app-store/media/iphone/02-record.png" width="19%" alt="Record in three taps">
-  <img src="docs/app-store/media/iphone/03-forecast.png" width="19%" alt="Where the month lands">
-  <img src="docs/app-store/media/iphone/04-journey.png" width="19%" alt="Journey">
-  <img src="docs/app-store/media/iphone/06-private.png" width="19%" alt="No account, no bank login">
+<img alt="Status" src="https://img.shields.io/badge/status-under%20construction-0A8F6A?labelColor=232227">
+<img alt="Platforms" src="https://img.shields.io/badge/platforms-iOS%20%7C%20iPadOS-0A8F6A?labelColor=232227">
+<img alt="Swift" src="https://img.shields.io/badge/swift-6-F05138?labelColor=232227&logo=swift&logoColor=white">
+<img alt="Languages" src="https://img.shields.io/badge/languages-10-0A8F6A?labelColor=232227">
+<img alt="License" src="https://img.shields.io/badge/license-MIT-62626a?labelColor=232227">
 </p>
 
-## Why Cashly
+<p align="center">
+Cashly is a private budget app for iPhone and iPad. Know where your money goes before the month ends.<br>
+No account and no bank login: your data stays on your devices and in your own iCloud.
+</p>
 
-Most budget apps want your bank login, an account and your attention. Cashly asks for none of that. Your data lives on your devices and in your own iCloud, the numbers come from deterministic math you can trust, and recording an expense takes seconds from wherever you are.
+<p align="center">
+<a href="#-status">Status</a> · <a href="#-screenshots">Screenshots</a> · <a href="#-features">Features</a> · <a href="#-getting-started">Getting started</a> · <a href="#-documentation">Documentation</a> · <a href="#-license">License</a>
+</p>
 
-| | |
-| --- | --- |
-| **Plan the month** | Budgets by category with a pace bar that marks today, bills and expected income with reminders, goals per month. |
-| **Record in seconds** | From the app, widgets, Siri, Shortcuts, Control Center, the Action button or Wallet capture. Split costs equally, by percentage or by amount. |
-| **See where it lands** | Month forecast, unusual spending, small purchases that add up, savings and a month score, all computed on device. |
-| **Build the habit** | The Journey: levels, streaks, challenges, missions and achievements, with a shop of icons, colors and avatars. |
-| **Share what matters** | Shared profiles through iCloud sharing, and Cashly on the Web: scan a QR code and your month opens on any computer, encrypted end to end. |
-| **Private by design** | No account, no bank login, no ads, no tracking. The App Store label reads *Data Not Collected*. |
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Status
 
-Cashly is free to download. **Cashly Pro** (monthly or yearly, 7-day free trial) adds forecasts and analyses, on-device intelligence, automatic backups, imports, Cashly on the Web and the Claude Code connection. Recording, editing, the Journey and exporting stay free forever.
-
-## Status
+Under construction. Not on the App Store yet.
 
 | | |
 | --- | --- |
-| **1.0** | iPhone and iPad, in App Review (October 2026) |
-| **1.x** | Mac and Apple Vision Pro with native captures |
-| **Languages** | English, Português (Brasil), Español, Deutsch, Français, Italiano, 日本語, 한국어, 简体中文, Русский |
+| Version | 1.0, for iPhone and iPad |
+| Platforms | iOS 27 and iPadOS 27. The same code also builds for macOS 27 and visionOS 27 |
+| Built with | Swift 6, SwiftUI, SwiftData, CloudKit, StoreKit 2, App Intents, WidgetKit |
+| Languages | English, Portuguese (Brazil), Spanish, German, French, Italian, Japanese, Korean, Simplified Chinese, Russian |
+| Price | Free to download. Cashly Pro is monthly or yearly, with a one-week free trial |
+| Website | [cashly.byescaleira.com](https://cashly.byescaleira.com) |
 
-## Architecture
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Screenshots
 
-A thin app target on top of **CashlyKit**, a Swift package with one target per feature. Features never import each other: navigation goes through a shared `Route`, and every screen reads its model from the environment.
+<p align="center">
+  <img src="docs/app-store/media/iphone/01-pace.png" width="24%" alt="Budgets with the pace bar">
+  <img src="docs/app-store/media/iphone/02-record.png" width="24%" alt="Recording an expense">
+  <img src="docs/app-store/media/iphone/03-forecast.png" width="24%" alt="The month forecast">
+  <img src="docs/app-store/media/iphone/04-journey.png" width="24%" alt="The Journey">
+</p>
 
-```
-Cashly (app, widgets, App Intents)
-└── CashlyKit
-    ├── AppShell                 window, navigation, deep links, presenters
-    ├── Feature*                 Dashboard · Transactions · Budgets · Categories · Tags · Users
-    │                            Journey · Store · Sharing · Settings · Guides · Onboarding · Converter · MCP
-    ├── CashlyAnalytics          deterministic analysis engine (+ ML and on-device language model narration)
-    ├── CashlyData               SwiftData, CloudKit sync, CKSyncEngine for shared profiles
-    ├── CashlyDomain             money, dates, rules, shared types
-    ├── CashlyGame               Journey engine
-    ├── CashlyWeb                QR pairing and the encrypted month summary
-    ├── CashlyMCP                local MCP server for Claude Code
-    ├── CashlyExchange           exchange rates
-    └── CashlyDesignSystem       tokens, components, Lottie, adaptive layout
-```
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Features
 
-| Area | Stack |
-| --- | --- |
-| App | Swift 6, SwiftUI, Observation, SwiftData, CloudKit, StoreKit 2, App Intents, WidgetKit, VisionKit, CryptoKit, Foundation Models, Lottie |
-| Web | Static site and web app (vanilla JS, Web Crypto), encrypted relay and admin in Node 22, served by Caddy |
-| Quality | Swift Testing, XCUITest, StoreKit testing, SwiftLint, swift-format, zero warnings, Xcode Cloud |
+- **Budgets with a pace bar.** Each budget shows what you spent, what is left and a line for how much of the month has passed.
+- **Record from anywhere.** Add an expense in the app, with Siri and Shortcuts, from the widgets or from the New Expense control. A Shortcuts automation can save each Apple Pay payment for you to confirm later.
+- **Split a cost.** Share an expense equally, by percentage or by fixed amounts.
+- **See where the month lands.** With Cashly Pro, the app forecasts the month, flags unusual spending and small purchases that add up, and gives the month a score. All of it runs on the device.
+- **The Journey.** Levels, streaks, challenges, missions and achievements, with a shop of app icons, accent colors and avatars.
+- **Your month on a computer, and in Claude Code.** With Cashly Pro, scan a QR code and a read-only summary of the month opens in a browser, encrypted end to end. A local MCP server lets Claude Code read your data and send imports. The app asks you to approve every connection and to confirm every import.
 
-More in [docs/architecture.md](docs/architecture.md).
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Getting started
 
-## Repository
-
-| Path | What lives there |
-| --- | --- |
-| [`Cashly/`](Cashly) | App and widget targets, catalogs, entitlements, UI tests |
-| [`CashlyKit/`](CashlyKit) | The Swift package: every feature, service and test target |
-| [`site/`](site) | Landing page in 10 languages, legal pages and the Cashly on the Web dashboard |
-| [`bridge/`](bridge) | End-to-end encrypted relay for Cashly on the Web |
-| [`admin/`](admin) | Admin for remote flags, minimum versions and the bridge (password + passkey) |
-| [`docs/`](docs) | Specs, decisions, design system and App Store media |
-| [`scripts/`](scripts) · [`ci_scripts/`](ci_scripts) | Build, test, lint, audit and Xcode Cloud scripts |
-| [`plugins/cashly`](plugins/cashly) | Claude Code plugin with import and insights skills |
-
-## Getting started
-
-Open `Cashly.xcworkspace` in Xcode 27 and run the `Production` scheme. The package has no external dependencies besides Lottie.
+1. Open `Cashly.xcworkspace` in Xcode 27.
+2. Run the `Production` scheme for the app, or `CashlyKitTests` for the package tests.
+3. Before a commit, run the checks:
 
 ```sh
-scripts/build.sh Debug ios      # build (also macos, visionos)
+scripts/build.sh Debug ios      # also macos and visionos
 scripts/test.sh                 # all package tests
-scripts/test.sh --affected      # only the targets touched by your changes
-scripts/ui-test.sh              # UI tests on large screens
-scripts/store-test.sh           # StoreKit purchase tests
-scripts/lint.sh                 # SwiftLint
-node scripts/site-server.mjs    # site, web app and bridge on localhost:4173
+scripts/test.sh --affected      # only the targets your changes touch
+scripts/lint.sh                 # swift-format and SwiftLint
+node scripts/site-server.mjs    # site, web app and bridge on port 4173
 ```
 
-The simulator runs with a local store and CloudKit off; signed devices use the `iCloud.cashly` container.
-
-## Claude Code
-
-The app exposes a local MCP server (Settings › Claude Code, Cashly Pro). Every connection and every import is approved inside the app.
+To connect Claude Code, turn on the server in the app (Settings, Claude Code) and install the plugin:
 
 ```sh
 claude plugin marketplace add byescaleira/cashly
 claude plugin install cashly@cashly
 ```
 
-## Documentation
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> Documentation
 
-| | |
+| Document | What it holds |
 | --- | --- |
-| [Architecture](docs/architecture.md) | Layers, targets, patterns and the feature recipe |
-| [Design system](docs/design-system.md) | Tokens, components, motion and adaptive layout |
-| [Decisions](docs/decisions.md) | Every product and engineering decision, and why |
-| [Analytics engine](docs/analytics.md) | The math behind forecasts, insights and narration |
-| [Subscription](docs/subscription.md) | Free and Pro, plans and the paywall |
-| [Journey](docs/gamification.md) | Levels, streaks, challenges and the shop |
-| [Social](docs/social.md) | Shared profiles and what comes next |
-| [Cashly on the Web](docs/web.md) | QR pairing, encryption and the bridge |
-| [Admin](docs/admin.md) · [Force update](docs/force-update.md) | Remote flags, minimum versions and operations |
-| [Validation](docs/validation.md) | Checks and the manual run before every release |
-| [Roadmap](docs/roadmap.md) · [Backlog](docs/backlog.md) | What comes next |
+| [All documents](docs/README.md) | The index of `docs/` |
+| [Architecture](docs/architecture.md) | The app target, the `CashlyKit` package and how the features talk |
+| [Design system](docs/design-system.md) | Tokens, components and motion |
+| [Decisions](docs/decisions.md) | Every product and engineering decision, in order, and why |
+| [Analytics engine](docs/analytics.md) | The math behind the forecast and the insights |
+| [Cashly Pro](docs/subscription.md) | What is free, what is Pro, and the paywall |
+| [Cashly on the Web](docs/web.md) | The QR pairing, the encryption and the bridge |
+| [Validation](docs/validation.md) | The automatic checks and the manual run before a release |
+| [Backlog](docs/backlog.md) | What is left, by priority |
 
-## License
+The documents in `docs/` are in Portuguese.
 
-[MIT](LICENSE) © Rafael Escaleira
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> License
+
+MIT. See [LICENSE](LICENSE).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/footer-dark.svg">
+  <img src="docs/readme/footer-light.svg" alt="byescaleira" width="100%">
+</picture>
+
+<p align="center"><sub>Part of <a href="https://byescaleira.com">byescaleira</a></sub></p>
