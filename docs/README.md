@@ -1,6 +1,6 @@
 # Documents
 
-The documents of Cashly. They are written in Portuguese; the [README](../README.md) is the English entry point.
+The documents of Cashly, in English. The [README](../README.md) is the entry point.
 
 ## The app
 

@@ -1,95 +1,95 @@
 # Backlog
 
-O que falta, por prioridade. Itens concluídos saem daqui; o motivo das decisões fica em [decisions.md](decisions.md).
+What is left, by priority. Finished items leave this file; the reason for decisions stays in [decisions.md](decisions.md).
 
-## Antes de distribuir
+## Before distributing
 
-- **[P1] Build de envio pelo Xcode Cloud (feito pelo usuário),** com o Xcode 27 final: o Xcode local é o 27.0 beta 6, e a App Store recusa builds feitos com beta. O Xcode Cloud só vê o que estiver no GitHub.
-- **[P1] App Store Connect, o que falta.** Feito em 17/10/2026: textos da versão 1.0 (promocional, descrição, palavras-chave, URLs de suporte e marketing) nos 10 idiomas, nome e subtítulo por idioma, categorias Finanças e Produtividade, classificação 4+, URL de privacidade, respostas "Dados não coletados" salvas, notas de revisão e lançamento manual. Falta: (1) **contato da revisão** (nome, e-mail e telefone; sem eles "Sign-in required" não desmarca); (2) **Publish** das respostas de privacidade, que exige a declaração do usuário; (3) capturas, imagem de cabeçalho e App Preview (em produção); (4) **textos das 27 compras no app nos outros 8 idiomas**, que hoje só têm en-US e pt-BR: os textos do catálogo passam do limite de 45 caracteres do App Store Connect e precisam de versões curtas; sem eles a Apple mostra o inglês; (5) captura de revisão de cada compra e "Add for Review" junto com o build; Molduras (`cashly.avatar.frames`) e Sons (`cashly.sounds`) não vão; (6) a versão de tvOS aparece criada no app e não deve ser enviada; (7) status de trader no DSA (UE), decisão do usuário.
-- **Nomes na loja:** o nome "Cashly" com ":" e benefício estava ocupado em vários idiomas; os aceitos estão em `docs/app-store/metadata.json` (en "Cashly: Expenses & Budget", pt-BR "Cashly: Gastos do Mês"). Os avisos de erro do App Store Connect chegam um salvamento atrasado; conferir recarregando a página.
+- **[P1] Submission build through Xcode Cloud (done by the user),** with the final Xcode 27: the local Xcode is 27.0 beta 6, and the App Store rejects builds made with a beta. Xcode Cloud only sees what is on GitHub.
+- **[P1] App Store Connect, what is left.** Done on 2026-10-17: version 1.0 texts (promotional, description, keywords, support and marketing URLs) in the 10 languages, name and subtitle per language, Finance and Productivity categories, 4+ rating, privacy URL, "Data Not Collected" answers saved, review notes and manual release. Missing: (1) **review contact** (name, e-mail and phone; without them "Sign-in required" does not uncheck); (2) **Publish** of the privacy answers, which requires the user's declaration; (3) screenshots, header image and App Preview (in production); (4) **texts of the 27 in-app purchases in the other 8 languages**, which today only have en-US and pt-BR: the catalog texts go over App Store Connect's 45-character limit and need short versions; without them Apple shows English; (5) review screenshot of each purchase and "Add for Review" together with the build; Molduras (`cashly.avatar.frames`) and Sons (`cashly.sounds`) do not ship; (6) the tvOS version appears created in the app and must not be submitted; (7) trader status under the DSA (EU), the user's decision.
+- **Store names:** the name "Cashly" with ":" and a benefit was taken in several languages; the accepted ones are in `docs/app-store/metadata.json` (en "Cashly: Expenses & Budget", pt-BR "Cashly: Gastos do Mês"). App Store Connect error warnings arrive one save late; check by reloading the page.
 
-- **[P1] Publicar o schema no CloudKit de produção.** Em 17/10/2026 a produção estava vazia (nada publicado desde o V1) e o desenvolvimento não tinha `CaptureEntity`, `MerchantMemoryEntity` nem os campos do V6. O schema de desenvolvimento foi completado rodando no iPhone o build de Debug com `-CashlyInitializeCloudSchema` (`initializeCloudKitSchema()` num banco temporário). Falta o usuário clicar em Deploy Schema Changes no CloudKit Console (14 tipos, só criações); a publicação é irreversível e ficou com ele. O tipo `FeatureFlag` foi criado e publicado em 18/10/2026; as flags remotas agora se editam pelo admin (`docs/admin.md`).
-- **[P1] Testar moedas no iPhone físico** (etapa e de [currency.md](currency.md)): a instalação migra o banco do aparelho para o V6, e as branches que ainda estão no V5 deixam de abrir esse banco. Por decisão do usuário em 15/10/2026, o teste fica para depois do merge.
+- **[P1] Publish the schema to production CloudKit.** On 2026-10-17 production was empty (nothing published since V1) and development had no `CaptureEntity`, no `MerchantMemoryEntity` and none of the V6 fields. The development schema was completed by running the Debug build on the iPhone with `-CashlyInitializeCloudSchema` (`initializeCloudKitSchema()` on a temporary database). What is left is for the user to click Deploy Schema Changes in the CloudKit Console (14 types, creations only); publishing is irreversible and stayed with him. The `FeatureFlag` type was created and published on 2026-10-18; remote flags are now edited through the admin (`docs/admin.md`).
+- **[P1] Test currencies on a physical iPhone** (stage e of [currency.md](currency.md)): installing migrates the device's database to V6, and branches that are still on V5 can no longer open that database. By the user's decision on 2026-10-15, the test is left for after the merge.
 
-- **[P1] Validar CloudKit em dois aparelhos assinados:** offline e reconexão, referências que chegam em momentos diferentes, conflitos concorrentes, exclusões e troca de usuários. Só dá para fazer com dois aparelhos (fica com o usuário); o lado automático está coberto: `scripts/audit.sh`, os `ScenarioTests` e, desde 12/10/2026, a resolução de conflito usa um carimbo monotônico (`max(agora, último visto + 1)`), então uma escolha feita depois de ver a anterior vence mesmo com o relógio atrasado.
+- **[P1] Validate CloudKit on two signed devices:** offline and reconnection, references that arrive at different times, concurrent conflicts, deletions and user switching. This can only be done with two devices (it stays with the user); the automatic side is covered: `scripts/audit.sh`, the `ScenarioTests` and, since 2026-10-12, conflict resolution uses a monotonic stamp (`max(agora, último visto + 1)`), so a choice made after seeing the previous one wins even with a clock running behind.
 
-- **[P2] Mac e Apple Vision Pro na 1.x.** Capturas reais do app nativo (macOS 27 e simulador ou aparelho de visionOS; `python3 docs/app-store/media/source/compose.py mac vision`), revisão visual dessas plataformas e envio das versões de macOS e visionOS que já existem no App Store Connect. Ao lançar, religar nada: as versões nativas substituem a de iPad.
+- **[P2] Mac and Apple Vision Pro in 1.x.** Real captures of the native app (macOS 27 and a visionOS simulator or device; `python3 docs/app-store/media/source/compose.py mac vision`), visual review of those platforms and submission of the macOS and visionOS versions that already exist in App Store Connect. At launch, relink nothing: the native versions replace the iPad one.
 
-## Desempenho e dados
+## Performance and data
 
-- **[P3] Adiar conta em outra moeda.** `IntentActions.postpone` muda a data e mantém a cotação da data original. Buscar a cotação da nova data ou avisar.
-- **[P3] Orçamento estimado sem "≈" na linha.** Metas mostra o aviso de estimativa no rodapé do mês, mas as linhas de orçamento não marcam qual valor foi convertido.
+- **[P3] Postponing a bill in another currency.** `IntentActions.postpone` changes the date and keeps the rate of the original date. Fetch the rate for the new date or warn.
+- **[P3] Estimated budget without "≈" on the row.** Metas shows the estimate warning in the month footer, but budget rows do not mark which value was converted.
 
-- **[P2] Agregação proporcional ao volume.** Lista e detalhe são paginados e indexados, mas o resumo do período e o retrato do motor leem tudo, no mesmo actor das gravações. Medição anterior: 50 mil transações no mesmo mês levaram 12,1 s no resumo. Se esse volume for requisito, criar projeções mensais reconstruíveis e revisão persistida.
-- **[P2] Competência depende do fuso do aparelho.** Separar instante, data civil, competência, vencimento e pagamento; persistir a competência escolhida.
-- **[P2] Responsabilidades sobrepostas.** `Participant` aponta para `User`, que também é perfil financeiro; não há pagador, vencimento ou liquidação parcial. Proposta: `FinancialProfile`, `Counterparty`, `ExpenseAllocation`, `Obligation`, `Settlement`.
-- **[P2] Fonte de verdade por associação.** Transação e participante guardam referências nos dois sentidos, e valores coexistem em quatro campos. Separar dados canônicos, legado de migração e projeções.
-- **[P2] Resumo de Dados e Backup lê o banco inteiro.** `DataModel.refreshInventory()` usa `backup.export()` para contar registros, período e tamanho a cada visita à página. Em 15/10/2026 isso, somado à recarga a cada mudança do banco (sincronização do iCloud), fez a página piscar e travar no iPhone; a recarga passou a ser só ao abrir e ao trocar de perfil. Trocar por contagens no repositório e estimar o tamanho.
-- **[P3] Data do arquivo de backup em UTC.** `BackupFolder.name(on:)` usa `.iso8601`, que formata em GMT; à noite no Brasil a cópia leva o dia seguinte no nome. As datas relativas da página usam o mesmo calendário GMT para não divergir do nome.
-- **[P2] Atualização duplicada após salvar.** `.editorLifecycle` recarrega a sessão e o `CashlyChangeHub` também avisa; centralizar o refresh.
+- **[P2] Aggregation proportional to volume.** List and detail are paginated and indexed, but the period summary and the engine snapshot read everything, on the same actor as the writes. Earlier measurement: 50 thousand transactions in the same month took 12.1 s in the summary. If that volume is a requirement, create rebuildable monthly projections and a persisted revision.
+- **[P2] Accrual depends on the device time zone.** Separate instant, civil date, accrual, due date and payment; persist the chosen accrual.
+- **[P2] Overlapping responsibilities.** `Participant` points to `User`, which is also a financial profile; there is no payer, due date or partial settlement. Proposal: `FinancialProfile`, `Counterparty`, `ExpenseAllocation`, `Obligation`, `Settlement`.
+- **[P2] Source of truth per association.** Transaction and participant keep references in both directions, and values coexist in four fields. Separate canonical data, migration legacy and projections.
+- **[P2] The Dados e Backup summary reads the whole database.** `DataModel.refreshInventory()` uses `backup.export()` to count records, period and size on every visit to the page. On 2026-10-15 this, together with the reload on every database change (iCloud sync), made the page flicker and freeze on the iPhone; the reload now happens only on open and on profile switch. Replace with counts in the repository and estimate the size.
+- **[P3] Backup file date in UTC.** `BackupFolder.name(on:)` uses `.iso8601`, which formats in GMT; at night in Brazil the copy gets the next day in its name. The page's relative dates use the same GMT calendar so they do not diverge from the name.
+- **[P2] Duplicate refresh after saving.** `.editorLifecycle` reloads the session and `CashlyChangeHub` also notifies; centralize the refresh.
 
-## Inteligência e integrações
+## Intelligence and integrations
 
-- **[P2] Serviços fora da janela.** App Intents rodam sem tela; o bootstrap precisa de uma raiz de composição compartilhada, com perfil e conta como parâmetros explícitos.
-- **[P3] Testes do StoreKit hospedados pelo app.** O `SKTestSession` falha nos testes do pacote (`xctest` não é um app instalado; `storekitd` responde `SKServiceErrorDomain 2`). Para exercitar o `Cashly.storekit` de verdade (compra, reembolso, expiração), criar um alvo de testes no `Cashly.xcodeproj` com o app como hospedeiro.
-- **[P3] Sequência durante a pausa do Pro.** Sem assinatura a Jornada pausa, mas o motor continua contando os dias sem registro como perdidos; para "nada se perde" de verdade, o `GameSnapshot` precisa receber os períodos sem assinatura e tratá-los como cobertos.
-- **[P3] Jornada no backup.** Os eventos da Jornada (`GameEventEntity`) sincronizam pelo iCloud, mas não entram no arquivo de backup; apagar tudo e restaurar zera dias acompanhados e desafios. O XP de transações, orçamentos e meses volta, porque é recalculado dos dados.
-- **[P2] Ligar a inteligência.** A flag `intelligence` esconde a sugestão de valor do orçamento e a de categoria no editor. Elas já são calculadas do histórico, sem treino. Antes de ligar por padrão: explicação na primeira sugestão e a medição abaixo; desde a I4, embeddings de frase disputam com o Naive Bayes pela precisão nos dados da própria pessoa ([analytics.md](analytics.md)).
-- **[P3] Previsão do mês com parcelas novas.** A `MonthPace` usa `max(agendado, típico)`: uma parcela nova perto do fim do mês esconde o gasto variável que ainda vem. Trocar por `parcelas agendadas + max(avulsas agendadas, típico sem parcelas)`; a chance de passar do planejado acompanha, porque gira em torno dela.
-- **[P2] Conferir o Resumo do Cashly na tela.** Na rodada final de capturas: se o modelo do sistema escreve um texto que passa na validação com dados de exemplo (pt-BR e en), a entrada da seção com e sem Reduzir movimento, no iPhone e no iPad. Um "Ocultar" no Resumo fica como decisão do usuário.
-- **[P3] Resumo semanal por notificação.** O texto do Resumo do Cashly é gerado com o app aberto; uma notificação semanal precisaria gerar em segundo plano (`BGAppRefreshTask` não garante horário) ou cair para um texto de modelo pronto. Decidir com o usuário qual dos dois.
-- **[P3] Boosted trees na previsão.** O `MLBoostedTreeRegressor` (Create ML) ficou fora da I4: com o histórico de uma pessoa, os modelos estatísticos ganham no backtest. Entra no `Forecaster` como candidato quando houver meses suficientes para medir.
-- **[P3] Qualidade das sugestões.** Medir precisão por usuário e categoria antes de mostrar confiança ou automatizar escolhas.
+- **[P2] Services outside the window.** App Intents run without a screen; the bootstrap needs a shared composition root, with profile and account as explicit parameters.
+- **[P3] StoreKit tests hosted by the app.** `SKTestSession` fails in the package tests (`xctest` is not an installed app; `storekitd` answers `SKServiceErrorDomain 2`). To really exercise `Cashly.storekit` (purchase, refund, expiry), create a test target in `Cashly.xcodeproj` with the app as host.
+- **[P3] Streak during the Pro pause.** Without a subscription Jornada pauses, but the engine keeps counting days without records as lost; for a real "nothing is lost", the `GameSnapshot` must receive the periods without a subscription and treat them as covered.
+- **[P3] Jornada in the backup.** Jornada events (`GameEventEntity`) sync through iCloud but are not in the backup file; erasing everything and restoring resets followed days and challenges. XP from transactions, budgets and months comes back, because it is recalculated from the data.
+- **[P2] Turn on the intelligence.** The `intelligence` flag hides the budget value suggestion and the category suggestion in the editor. They are already calculated from the history, without training. Before turning it on by default: an explanation on the first suggestion and the measurement below; since I4, sentence embeddings compete with Naive Bayes on accuracy on the person's own data ([analytics.md](analytics.md)).
+- **[P3] Month forecast with new installments.** `MonthPace` uses `max(agendado, típico)`: a new installment near the end of the month hides the variable spending still to come. Replace with `parcelas agendadas + max(avulsas agendadas, típico sem parcelas)`; the chance of going over the plan follows, because it revolves around it.
+- **[P2] Check the Resumo do Cashly on screen.** In the final round of captures: whether the system model writes a text that passes validation with sample data (pt-BR and en), the section's entrance with and without Reduce Motion, on the iPhone and the iPad. An "Ocultar" on the Resumo stays as the user's decision.
+- **[P3] Weekly summary by notification.** The Resumo do Cashly text is generated with the app open; a weekly notification would need to generate in the background (`BGAppRefreshTask` does not guarantee the time) or fall back to a ready-made template text. Decide with the user which of the two.
+- **[P3] Boosted trees in the forecast.** `MLBoostedTreeRegressor` (Create ML) was left out of I4: with one person's history, the statistical models win the backtest. It enters the `Forecaster` as a candidate when there are enough months to measure.
+- **[P3] Quality of suggestions.** Measure accuracy per user and category before showing confidence or automating choices.
 
-## Produto
+## Product
 
-- **[P3] Vitrine do Pro no Início com 13 argumentos.** Cada análise do Início tem um argumento; para quem não assina, a lista ficou longa. Decidir com o usuário se fica um argumento por pergunta (como está o mês, para onde vai, onde economizar, o que vem aí).
-- **[P3] Reajuste de cobrança recorrente.** Acima de 15% a cobrança abre uma faixa nova e só reaparece depois de três meses no preço novo; detectar a continuação pela descrição e avisar do reajuste. Tolerar uma compra extra na mesma faixa (aceitar a faixa quando tirar uma única compra deixa os intervalos regulares).
-- **A cada versão,** acrescentar um `Release` em `Release.all` (a tela Novidades destaca a versão instalada e lista as anteriores) e atualizar `docs/app-store/metadata.json` (novidades nos 10 idiomas).
-- **Integrações, assinatura e novas features.** Planejadas por fase em [roadmap.md](roadmap.md). Antes de App Intents e widgets, resolver "Serviços fora da janela" acima. Servidor MCP para o Claude Code continua como ideia futura.
-- **[P3] Acessibilidade e restauração.** Dynamic Type conferido no iPhone até o tamanho de acessibilidade AX3; falta VoiceOver, principalmente gráficos e seletores de ícones. Rotas pequenas permitem deep links e restauração.
-- **[P3] Seletor de mês além do orçamento.** O `MonthPicker` novo só é usado no editor de orçamento; avaliar o filtro de período (`FilterMenu`) e a escolha de mês das telas de Metas com o mesmo componente.
-- **[P2] Telas grandes e multiplataforma.** As rotas abrem num `.inspector` quando a janela comporta coluna e inspector (ver decisions.md, 15/10/2026); o visual foi aprovado e a regra já está no apple-sdd (adaptive-layout.md §7.2). Conferido no simulador do iPad 13" (em pé, deitado e girando com o inspector aberto, pelo `CashlyUITests`) e do 11" em pé. Falta rodar o `CashlyUITests` no Xcode Cloud nos destinos que o Mac de trabalho não roda (iPad 11" deitado, iPhone dobrável, Mac e Apple Vision Pro: o app de Mac pede macOS 27 e não há runtime de visionOS aqui) e conferir Split View e Stage Manager, que o teste não cobre.
-- **Ações de retry** nos editores quando a carga inicial falha (hoje é preciso fechar e abrir).
+- **[P3] Pro showcase on Início with 13 arguments.** Each Início analysis has one argument; for someone who does not subscribe, the list got long. Decide with the user whether to keep one argument per question (how is the month, where it goes, where to save, what is coming).
+- **[P3] Recurring charge price increase.** Above 15% the charge opens a new band and only reappears after three months at the new price; detect the continuation by description and warn about the increase. Tolerate one extra purchase in the same band (accepting the band when removing a single purchase makes the intervals regular).
+- **At each version,** add a `Release` to `Release.all` (the Novidades screen highlights the installed version and lists the previous ones) and update `docs/app-store/metadata.json` (what's new in the 10 languages).
+- **Integrations, subscription and new features.** Planned by phase in [roadmap.md](roadmap.md). Before App Intents and widgets, solve "Services outside the window" above. An MCP server for Claude Code remains a future idea.
+- **[P3] Accessibility and restoration.** Dynamic Type checked on the iPhone up to accessibility size AX3; VoiceOver is missing, mainly charts and icon pickers. Small routes allow deep links and restoration.
+- **[P3] Month picker beyond the budget.** The new `MonthPicker` is only used in the budget editor; evaluate the period filter (`FilterMenu`) and the month choice on the Metas screens with the same component.
+- **[P2] Large screens and multiplatform.** Routes open in an `.inspector` when the window fits column and inspector (see decisions.md, 2026-10-15); the look was approved and the rule is already in apple-sdd (adaptive-layout.md §7.2). Checked on the 13" iPad simulator (portrait, landscape and rotating with the inspector open, through `CashlyUITests`) and on the 11" in portrait. What is left is running `CashlyUITests` on Xcode Cloud on the destinations the working Mac does not run (11" iPad in landscape, foldable iPhone, Mac and Apple Vision Pro: the Mac app needs macOS 27 and there is no visionOS runtime here) and checking Split View and Stage Manager, which the test does not cover.
+- **Retry actions** in the editors when the initial load fails (today you have to close and reopen).
 
 ## Widgets
 
-- **[P2] Publicar o widget sem o resto.** Trocar a escolha reinicia o `.task(id: extrasKey)` inteiro do `MainScreen` (notificações, Spotlight, capturas e modelos); separar a publicação do snapshot.
-- **[P3] Um orçamento por cópia.** Hoje a escolha é global. Com `AppIntentConfiguration` e opções lidas do snapshot, cada cópia poderia seguir uma categoria, com "a escolha do app" como padrão.
-- **[P3] Modo discreto nos widgets.** Os widgets mostram valores mesmo com o modo discreto ligado.
-- **[P3] Duas janelas, um snapshot.** Com perfis diferentes em duas janelas (iPad, Mac), a última publicação vence.
+- **[P2] Publish the widget without the rest.** Changing the choice restarts the whole `.task(id: extrasKey)` of `MainScreen` (notifications, Spotlight, captures and models); separate the snapshot publishing.
+- **[P3] One budget per copy.** Today the choice is global. With `AppIntentConfiguration` and options read from the snapshot, each copy could follow a category, with "the app's choice" as the default.
+- **[P3] Discreet mode in the widgets.** The widgets show values even with discreet mode on.
+- **[P3] Two windows, one snapshot.** With different profiles in two windows (iPad, Mac), the last publish wins.
 
-## Verificação visual pendente
+## Visual verification pending
 
-- Ajustes gerais (raiz, Idioma, Moeda, Notificações, Privacidade e Jornada): só builds conferidos; falta ver no iPhone, no iPad em colunas, no Mac (sem busca, `Form`) e no visionOS. Trocar o idioma recria as abas (`.id(locale)` na `MainScreen`), o que deve voltar à raiz dos Ajustes: conferir no aparelho e, se voltar, manter a página Idioma aberta na troca. A janela de Ajustes do Mac não recebe sessão, finanças nem loja: o cabeçalho mostra só "Cashly" e a sincronização.
-- Ajustes › Widgets no Mac (`Form` agrupado, sem Tela Bloqueada nem Controles) e no visionOS: só builds conferidos.
-- Ajustes › Aparência no Mac (`Form` agrupado, sem ícones) e no visionOS: só builds conferidos; as miniaturas de tema ainda não foram vistas fora do iPhone e do iPad. A troca de ícone com falha mostra o alerta pela página Aparência, inclusive com a galeria aberta por cima.
-- iPhone em paisagem e app no Mac: só builds conferidos.
-- Campo de valor muito grande (13 dígitos) corta o "R$" na borda.
-- iPad de 11" em retrato: a barra de abas tem largura limitada pelo sistema; com Ajustes, a Buscar fica atrás da seta de rolagem.
-- Folha lateral na horizontal: conferida com a posição forçada; falta girar um iPad de verdade.
-- Ajustes › Sobre: herói, números e compartilhar só conferidos em build; falta ver no iPhone (inclusive tamanhos de acessibilidade, com os quadros em uma coluna), no iPad em colunas e no Mac.
-- Histórico: o total do topo não tem filtro de tipo (gasto ou entrada); se o filtro ganhar tipo, a seção já troca para "Recebido" quando só há entradas.
+- General Ajustes (root, Idioma, Moeda, Notificações, Privacidade and Jornada): only builds checked; still to see on the iPhone, on the iPad in columns, on the Mac (no search, `Form`) and on visionOS. Switching the language recreates the tabs (`.id(locale)` in `MainScreen`), which should return to the Ajustes root: check on the device and, if it returns, keep the Idioma page open on the switch. The Mac Ajustes window does not receive session, finances or shop: the header shows only "Cashly" and the sync.
+- Ajustes › Widgets on the Mac (grouped `Form`, no Lock Screen or Controls) and on visionOS: only builds checked.
+- Ajustes › Aparência on the Mac (grouped `Form`, no icons) and on visionOS: only builds checked; the theme thumbnails have not been seen outside the iPhone and the iPad. An icon switch that fails shows the alert through the Aparência page, even with the gallery open on top.
+- iPhone in landscape and app on the Mac: only builds checked.
+- A very large value field (13 digits) cuts off the "R$" at the edge.
+- 11" iPad in portrait: the tab bar has a width limited by the system; with Ajustes, Buscar stays behind the scroll arrow.
+- Side sheet in landscape: checked with the forced position; a real iPad still has to be rotated.
+- Ajustes › Sobre: hero, numbers and share only checked in build; still to see on the iPhone (including accessibility sizes, with the boxes in one column), on the iPad in columns and on the Mac.
+- History: the top total has no type filter (expense or income); if the filter gains a type, the section already switches to "Recebido" when there are only incomes.
 
-- Ajustes › iCloud, Dados e Backup (com o guia de importar e o de apagar tudo), Novidades e Desenvolvedor: só builds conferidos; falta ver no iPhone, no iPad, no Mac (`Form` agrupado) e no visionOS, inclusive o vermelho do botão "Apagar todos os dados" na segunda etapa e o seletor de arquivo aberto de dentro da folha de apagar.
+- Ajustes › iCloud, Dados e Backup (with the import guide and the erase-all one), Novidades and Desenvolvedor: only builds checked; still to see on the iPhone, on the iPad, on the Mac (grouped `Form`) and on visionOS, including the red of the "Apagar todos os dados" button in the second step and the file picker opened from inside the erase sheet.
 
-## Qualidade de código
+## Code quality
 
-- `SettingsModel.cloudFooter` e `lastSyncText` ficaram usados só pelos testes depois que a página iCloud passou para `SettingsModel+Cloud`; remover junto com os testes quando ninguém mais estiver mexendo em `SettingsModel.swift`.
+- `SettingsModel.cloudFooter` and `lastSyncText` ended up used only by the tests after the iCloud page moved to `SettingsModel+Cloud`; remove them together with the tests when nobody else is touching `SettingsModel.swift`.
 
-- Funções grandes nas camadas de dados e domínio (`CashlyStore+Normalization`, `TransactionAllocation`): avaliar as regras `function_body_length` e `cyclomatic_complexity` do SwiftLint quando essas áreas forem tocadas, com testes cobrindo antes.
+- Large functions in the data and domain layers (`CashlyStore+Normalization`, `TransactionAllocation`): evaluate SwiftLint's `function_body_length` and `cyclomatic_complexity` rules when those areas are touched, with tests covering them first.
 
-## Social (perfil compartilhado)
+## Social (shared profile)
 
-Fase 1 entregue em 18/10/2026 (ver [social.md](social.md)). Próximas fases e limites conhecidos:
+Phase 1 delivered on 2026-10-18 (see [social.md](social.md)). Next phases and known limits:
 
-- **[P1] Fase 2, juntos no dia a dia:** "quem lançou" em cada transação, Jornada do perfil compartilhado (sincronizar `GameEvent` com deduplicação dos créditos únicos e sem levar meses de Pro de uma pessoa para outra), aviso quando outra pessoa registra.
-- **[P1] Validação em duas contas iCloud, o que falta:** aceite, dados do dono para o convidado, edição do convidado até o servidor e sair foram verificados em 19/10/2026. Faltam offline e reconexão, conflito de edição simultânea, remover pessoa, parar de compartilhar e apagar para todos, de preferência em dois aparelhos físicos (com push).
-- **[P1] Busca sem push:** sem push o `CKSyncEngine` não pergunta ao banco quais zonas mudaram. Plano B: ao abrir e ao puxar para atualizar, ler as zonas conhecidas direto (`recordZoneChanges` com o token guardado por zona) e entregar ao motor.
-- **[P2] Fase 3:** transformar um perfil pessoal em compartilhado (copiar para a zona e apagar do banco principal registro a registro).
-- **[P2] Campos novos nos registros:** um aparelho com versão antiga não reenvia o que recebe, mas, se editar a linha, envia sem os campos que não conhece. Preservar as chaves desconhecidas do payload do servidor antes da fase 2 mudar o formato.
-- **[P2] Desempenho da comparação:** cada gravação local recodifica e calcula o SHA-256 de todas as linhas dos perfis compartilhados, e o estado (com os campos de sistema de cada registro) é regravado inteiro. Limitar ao perfil alterado (o `CashlyChangeHub` descarta o `userID`) e guardar o estado por zona.
-- **[P2] Participantes da divisão entre pessoas:** hoje escondidos num perfil compartilhado; voltam na fase 2 com "quem lançou".
-- **[P3] Backup e "apagar tudo"** dos perfis compartilhados.
-- **[P3] Desenho C1 (cobrança com Pix)** e, se fizer sentido, desenho B (cartão de progresso para amigos).
+- **[P1] Phase 2, together day to day:** "who posted" on each transaction, the shared profile's Jornada (sync `GameEvent` with deduplication of one-time credits and without carrying Pro months from one person to another), a notice when another person records something.
+- **[P1] Validation with two iCloud accounts, what is left:** accept, owner's data to the guest, guest edit up to the server and leaving were verified on 2026-10-19. Still missing: offline and reconnection, simultaneous edit conflict, removing a person, stopping sharing and deleting for everyone, preferably on two physical devices (with push).
+- **[P1] Fetch without push:** without push `CKSyncEngine` does not ask the database which zones changed. Plan B: on open and on pull to refresh, read the known zones directly (`recordZoneChanges` with the token kept per zone) and hand them to the engine.
+- **[P2] Phase 3:** turn a personal profile into a shared one (copy to the zone and delete from the main database record by record).
+- **[P2] New fields in records:** a device with an old version does not resend what it receives, but if it edits the row, it sends without the fields it does not know. Preserve the unknown keys of the server payload before phase 2 changes the format.
+- **[P2] Comparison performance:** each local write re-encodes and computes the SHA-256 of all rows of the shared profiles, and the state (with each record's system fields) is rewritten whole. Limit to the changed profile (`CashlyChangeHub` drops the `userID`) and keep the state per zone.
+- **[P2] Participants of the split between people:** hidden today in a shared profile; they come back in phase 2 with "who posted".
+- **[P3] Backup and "erase all"** of the shared profiles.
+- **[P3] Design C1 (charging with Pix)** and, if it makes sense, design B (progress card for friends).
 

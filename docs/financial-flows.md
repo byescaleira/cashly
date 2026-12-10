@@ -1,12 +1,12 @@
-# Entradas, saídas e planejamento por período
+# Income, expenses and planning by period
 
-Implementado em 04/10/2026, seguindo a orientação de desacoplar orçamento e transação.
+Implemented on 2026-10-04, following the guidance to decouple budget and transaction.
 
-## Modelo atual
+## Current model
 
-`Transaction` possui proprietário explícito, categoria, tipo (`expense`/`income`), valor positivo em centavos BRL, data, status e informações de parcelas/rateio. Não possui `Budget`, `budgetID` ou orçamento obrigatório. Os comandos recebem `categoryID`, `TransactionKind` e `Money`, em vez de snapshots de orçamento e valores monetários em `Double`.
+`Transaction` has an explicit owner, category, type (`expense`/`income`), a positive value in BRL cents, date, status and installment/split information. It has no `Budget`, `budgetID` or mandatory budget. The commands receive `categoryID`, `TransactionKind` and `Money`, instead of budget snapshots and monetary values in `Double`.
 
-`Budget` continua representando planejamento por categoria e mês. A associação de leitura usa `FinancialPeriodKey(ownerID, categoryID, month)`. O mês representa a competência da operação ou da parcela. Cada orçamento recebe apenas o consumo das saídas correspondentes; entradas não compensam consumo orçamentário.
+`Budget` still represents planning by category and month. The read association uses `FinancialPeriodKey(ownerID, categoryID, month)`. The month represents the accrual of the operation or installment. Each budget receives only the consumption of the matching expenses; income does not offset budget consumption.
 
 ```mermaid
 flowchart LR
@@ -18,36 +18,36 @@ flowchart LR
     K --> Q[Consulta de consumo por período]
 ```
 
-Criar, editar ou excluir um orçamento não reescreve lançamentos. Uma operação pode existir antes de haver planejamento; adicionar o orçamento depois faz o consumo aparecer na consulta do mês/categoria correspondentes. Conflitos de orçamento afetam o planejamento, sem bloquear lançamentos válidos. A resolução de conflitos não remapeia transações.
+Creating, editing or deleting a budget does not rewrite entries. An operation can exist before there is any planning; adding the budget later makes the consumption appear in the query for the matching month/category. Budget conflicts affect planning, without blocking valid entries. Conflict resolution does not remap transactions.
 
-O mapper de transações consulta categorias e participantes, sem buscar orçamentos ou percorrer aliases. Os filtros de categoria e tipo são aplicados na consulta persistida. A associação de orçamento usa um índice em memória por chave do período, evitando comparar cada transação com todo o histórico de orçamentos.
+The transaction mapper queries categories and participants, without fetching budgets or walking aliases. The category and type filters are applied in the persisted query. The budget association uses an in-memory index by period key, avoiding comparing each transaction with the whole budget history.
 
-## Comportamento de entrada
+## Income behavior
 
-Entradas são suportadas nos contratos do domínio, na persistência, nas consultas e nos cálculos. Não há seletor de entrada/saída, filtros de tipo nem rótulos próprios na listagem. O editor cria saídas por padrão e preserva o tipo ao editar; criar entradas pela interface ainda não está no escopo.
+Income is supported in the domain contracts, in persistence, in queries and in calculations. There is no income/expense selector, no type filters and no dedicated labels in the list. The editor creates expenses by default and preserves the type when editing; creating income through the interface is not yet in scope.
 
-O resultado é a diferença entre lançamentos válidos de entrada e saída no período, incluindo a competência das parcelas. Não representa saldo bancário conciliado: ainda não há contas ou liquidações independentes. Lançamentos cancelados têm contribuição zero. Status “a receber” não é o mesmo conceito que tipo entrada; o tipo é explícito e não é inferido do status.
+The result is the difference between valid income and expense entries in the period, including the accrual of installments. It does not represent a reconciled bank balance: there are no independent accounts or settlements yet. Canceled entries have zero contribution. The "to receive" status is not the same concept as the income type; the type is explicit and is not inferred from the status.
 
-Rateio entre participantes continua sendo uma capacidade das saídas. O domínio de gravação rejeita entrada com participantes. Entradas podem possuir parcelas, usando a mesma distribuição determinística em centavos. As previsões de gastos são treinadas exclusivamente com saídas; a seleção de categoria por esse classificador permanece restrita às saídas.
+Splitting between participants remains a capability of expenses. The write domain rejects income with participants. Income can have installments, using the same deterministic distribution in cents. Spending forecasts are trained exclusively with expenses; category selection by that classifier stays restricted to expenses.
 
-O rascunho de transação mantém catálogo de categorias e tags, independentemente de mês/orçamento. O `TransactionEditorModel` preserva o tipo ao editar um lançamento existente e mede o impacto da edição no orçamento sem contar a transação original duas vezes. Os avisos de planejamento e indicadores anteriores continuam sendo informações de apresentação, sem tornar orçamento obrigatório para gravar a transação. A remoção de categoria é bloqueada quando existem lançamentos que a utilizam, inclusive quando não há orçamento.
+The transaction draft keeps a catalog of categories and tags, independent of month/budget. The `TransactionEditorModel` preserves the type when editing an existing entry and measures the impact of the edit on the budget without counting the original transaction twice. The earlier planning notices and indicators remain presentation information, without making a budget mandatory to save the transaction. Removing a category is blocked when there are entries that use it, even when there is no budget.
 
-## Migração V3
+## V3 migration
 
-V1 e V2 possuem layouts históricos congelados. V3 adiciona `categoryID` e `kind` ao armazenamento de transação; registros antigos assumem `expense` (valor bruto 0), preservando a interpretação de despesas já existente. A migração de estrutura é aditiva V1 → V2 → V3, seguida da normalização dos dados.
+V1 and V2 have frozen historical layouts. V3 adds `categoryID` and `kind` to transaction storage; old records assume `expense` (raw value 0), preserving the existing interpretation of expenses. The structure migration is additive V1 → V2 → V3, followed by data normalization.
 
-A normalização extrai categoria/proprietário do vínculo antigo quando necessário. Referências ainda não recebidas pelo CloudKit continuam preservadas e são resolvidas depois. A coluna legada `TransactionEntity.budget` permanece no schema para compatibilidade de armazenamento, usada apenas como entrada de migração. Gravações novas deixam essa coluna vazia; domínio, formulários, consultas de operações e consumo orçamentário não a usam como relacionamento.
+Normalization extracts the category/owner from the old link when necessary. References not yet received by CloudKit are still preserved and are resolved later. The legacy column `TransactionEntity.budget` stays in the schema for storage compatibility, used only as a migration input. New writes leave this column empty; the domain, forms, operation queries and budget consumption do not use it as a relationship.
 
-Excluir um orçamento exige que seus registros legados pendentes possam ser normalizados, evitando perder a única informação que permite recuperá-los. Orçamentos com aliases históricos de resolução conservam a proteção existente; a remoção de todos os orçamentos elimina também esses registros de planejamento, preservando transações já normalizadas.
+Deleting a budget requires that its pending legacy records can be normalized, avoiding the loss of the only information that allows recovering them. Budgets with historical resolution aliases keep the existing protection; removing all budgets also removes those planning records, preserving already normalized transactions.
 
-Não apagar stores para migrar. Publicação do schema CloudKit e coexistência com clientes antigos precisam de verificação em dispositivos assinados. Clientes antigos que continuam editando o vínculo legado podem divergir da classificação independente de V3; não há promessa de edição bidirecional entre essas arquiteturas.
+Do not erase stores to migrate. Publishing the CloudKit schema and coexistence with old clients need verification on signed devices. Old clients that keep editing the legacy link may diverge from V3's independent classification; there is no promise of two-way editing between these architectures.
 
-## Verificação automatizada
+## Automated verification
 
-`CashlyDataTests` (`FinancialFlowTests`), `FeatureCoreTests` e os `Feature…Tests` usam um banco em memória, sem tocar no banco do usuário. Verificam criação sem orçamento, associação por competência, alteração/remoção de planejamento, entrada/saída, cancelamento, isolamento de perfil e criação/edição pelos models dos editores. Também confirmam que entradas não participam das amostras do estimador de despesas.
+`CashlyDataTests` (`FinancialFlowTests`), `FeatureCoreTests` and the `Feature…Tests` use an in-memory database, without touching the user's database. They verify creation without a budget, association by accrual, change/removal of planning, income/expense, cancellation, profile isolation and creation/editing through the editor models. They also confirm that income does not take part in the expense estimator's samples.
 
-Os testes verificam R$ 1.200,05 de entrada, R$ 133,35 de saída no primeiro mês e R$ 1.066,70 de resultado. Uma saída de R$ 100,01 em três parcelas gerou R$ 33,34 / R$ 33,34 / R$ 33,33. Todos os lançamentos permaneceram após excluir o orçamento.
+The tests verify R$ 1,200.05 of income, R$ 133.35 of expense in the first month and R$ 1,066.70 of result. An expense of R$ 100.01 in three installments produced R$ 33.34 / R$ 33.34 / R$ 33.33. All entries remained after deleting the budget.
 
-As migrações foram executadas em cópias dos fixtures V1 e V2: preservaram 2 usuários, 1 categoria, 1 orçamento, 1 tag, 1 transação e 1 participante, sem referências pendentes. O valor original de 10.001 centavos permaneceu igual à soma dos rateios, e as parcelas do proprietário somaram seus 5.001 centavos. Os diagnósticos existentes de tags, conflitos, isolamento e preview também passaram.
+The migrations were run on copies of the V1 and V2 fixtures: they preserved 2 users, 1 category, 1 budget, 1 tag, 1 transaction and 1 participant, with no pending references. The original value of 10,001 cents stayed equal to the sum of the splits, and the owner's installments added up to their 5,001 cents. The existing diagnostics for tags, conflicts, isolation and preview also passed.
 
-Os passos de validação estão em [validation.md](validation.md). Contas, obrigações, liquidação, Siri, App Intents e Foundation Models estão em [backlog.md](backlog.md).
+The validation steps are in [validation.md](validation.md). Accounts, obligations, settlement, Siri, App Intents and Foundation Models are in [backlog.md](backlog.md).

@@ -1,49 +1,49 @@
-# Cashly Web (18/10/2026)
+# Cashly Web (2026-10-18)
 
-Uma versão web simplificada e somente leitura do Cashly em `cashly.byescaleira.com/app`, para ver o mês num computador. Recurso do **Cashly Pro**.
+A simplified, read-only web version of Cashly at `cashly.byescaleira.com/app`, to see the month on a computer. A **Cashly Pro** feature.
 
-## Por que um snapshot e não o iCloud direto
+## Why a snapshot and not iCloud directly
 
-O primeiro desenho (W0) lia o banco privado do CloudKit pelo CloudKit Web Services, com um token web gerado no app. Na prática, a conta do usuário respondeu `403 ACCESS_DENIED`, "private db access disabled for this account", mesmo com o acesso web ligado: com a **Proteção Avançada de Dados**, os dados do Cashly no iCloud são cifrados de ponta a ponta e as chaves ficam só nos aparelhos, fora do alcance de qualquer app. O público do Cashly é justamente quem liga essa proteção.
+The first design (W0) read the private CloudKit database through CloudKit Web Services, with a web token generated in the app. In practice, the user's account answered `403 ACCESS_DENIED`, "private db access disabled for this account", even with web access turned on: with **Advanced Data Protection**, Cashly's data in iCloud is end-to-end encrypted and the keys stay only on the devices, out of reach of any app. Cashly's audience is exactly the people who turn this protection on.
 
-O iPhone já tem os dados legíveis. Então o app monta um **resumo do mês**, cifra para o navegador cujo **QR code** o iPhone leu e envia por uma **ponte** na VPS. A ponte guarda um pacote que não consegue abrir; só aquele navegador tem a chave para decifrar. Funciona com ou sem a Proteção Avançada e não depende do CloudKit na web.
+The iPhone already has the data in readable form. So the app builds a **month summary**, encrypts it for the browser whose **QR code** the iPhone read and sends it through a **bridge** on the VPS. The bridge stores a package it cannot open; only that browser has the key to decrypt. It works with or without Advanced Data Protection and does not depend on CloudKit on the web.
 
-## Como a pessoa usa (como o WhatsApp Web)
+## How the person uses it (like WhatsApp Web)
 
-1. No computador, `cashly.byescaleira.com/app` mostra um **QR code** e "Abra a câmera do iPhone e aponte para o código" (ou "No Cashly, Ajustes › Cashly na Web › Ler QR code").
-2. O iPhone lê o QR: pela **Câmera do sistema** (o QR é um link universal `https://cashly.byescaleira.com/link?s=…&k=…` que abre o Cashly) ou pelo botão **Ler QR code** dentro de Ajustes › Cashly na Web, que abre uma folha de guia com título e texto em cima, a câmera ao vivo (só QR) no lugar da animação e "Cancelar"; um QR que não é do Cashly troca o texto pelo aviso, e sem permissão da câmera a mesma folha oferece "Abrir Ajustes". O app pergunta "Mostrar seu mês neste computador?" (Pro; sem Pro, abre o paywall).
-3. Em até 2 segundos, a página troca o QR pelo mês. Nada é digitado.
-4. Enquanto a sessão vale (24 horas), o app reenvia o resumo quando os dados mudam e a página busca a versão nova a cada 30 segundos.
-5. **Encerrar:** em Ajustes › Cashly na Web, o app lista as sessões abertas (computador, desde quando) com "Desconectar", que apaga o pacote na ponte. Na página, "Sair" apaga a chave do navegador e volta ao QR.
+1. On the computer, `cashly.byescaleira.com/app` shows a **QR code** and "Abra a câmera do iPhone e aponte para o código" (or "No Cashly, Ajustes › Cashly na Web › Ler QR code").
+2. The iPhone reads the QR: with the **system Camera** (the QR is a universal link `https://cashly.byescaleira.com/link?s=…&k=…` that opens Cashly) or with the **Ler QR code** button inside Ajustes › Cashly na Web, which opens a guide sheet with a title and text on top, the live camera (QR only) in place of the animation and "Cancelar"; a QR that is not from Cashly replaces the text with the warning, and without camera permission the same sheet offers "Abrir Ajustes". The app asks "Mostrar seu mês neste computador?" (Pro; without Pro, it opens the paywall).
+3. Within 2 seconds, the page swaps the QR for the month. Nothing is typed.
+4. While the session is valid (24 hours), the app resends the summary when the data changes and the page fetches the new version every 30 seconds.
+5. **Ending:** in Ajustes › Cashly na Web, the app lists the open sessions (computer, since when) with "Desconectar", which deletes the package on the bridge. On the page, "Sair" deletes the browser's key and goes back to the QR.
 
-## Criptografia (versão 2)
+## Encryption (version 2)
 
-- **Na página:** um par de chaves **ECDH P-256** gerado pelo Web Crypto, com a chave privada **não exportável**, guardada só em IndexedDB daquele navegador; e um **ID de sessão** de 16 bytes aleatórios. O QR leva o link `https://cashly.byescaleira.com/link?s=<sessão em base64url>&k=<chave pública bruta, 65 bytes, em base64url>`. A chave pública não é segredo; a privada nunca sai do navegador.
-- **No app:** um par ECDH P-256 efêmero por sessão (CryptoKit). Segredo compartilhado = coordenada x (32 bytes). Chave = `HKDF-SHA256(segredo, sal = bytes da sessão, info = "cashly-web:v2", 32 bytes)`.
-- **Cifra:** AES-256-GCM, nonce de 12 bytes aleatório a cada envio, dados adicionais (AAD) = UTF-8 do ID da sessão em base64url, texto cifrado = ct || tag.
-- **Pacote:** `{"v":2,"appKey":b64(chave pública do app, 65 bytes),"nonce":b64,"ciphertext":b64}` (base64 padrão).
-- **Dono:** o app gera um `ownerToken` de 32 bytes aleatórios (base64url) por sessão. Só ele cria, atualiza e apaga o pacote; a ponte guarda apenas o SHA-256 dele.
-- **Vetor de teste:** `docs/web-test-vector-v2.json` (chaves fixas da página e do app, sessão, segredo, chave derivada, pacote e resumo).
-- **Por que é mais forte que o código digitado:** a chave do navegador passa pelo canal óptico do QR, e o segredo tem 128 bits de segurança em vez de 40. A ponte só vê o ID da sessão e o pacote cifrado.
+- **On the page:** an **ECDH P-256** key pair generated by Web Crypto, with the private key **non-exportable**, stored only in that browser's IndexedDB; and a 16-byte random **session ID**. The QR carries the link `https://cashly.byescaleira.com/link?s=<sessão em base64url>&k=<chave pública bruta, 65 bytes, em base64url>`. The public key is not a secret; the private key never leaves the browser.
+- **In the app:** one ephemeral ECDH P-256 key pair per session (CryptoKit). Shared secret = x coordinate (32 bytes). Key = `HKDF-SHA256(segredo, sal = bytes da sessão, info = "cashly-web:v2", 32 bytes)`.
+- **Cipher:** AES-256-GCM, a random 12-byte nonce on each send, additional data (AAD) = UTF-8 of the session ID in base64url, ciphertext = ct || tag.
+- **Package:** `{"v":2,"appKey":b64(chave pública do app, 65 bytes),"nonce":b64,"ciphertext":b64}` (standard base64).
+- **Owner:** the app generates an `ownerToken` of 32 random bytes (base64url) per session. Only it creates, updates and deletes the package; the bridge stores only its SHA-256.
+- **Test vector:** `docs/web-test-vector-v2.json` (fixed page and app keys, session, secret, derived key, package and summary).
+- **Why it is stronger than the typed code:** the browser's key goes through the optical channel of the QR, and the secret has 128 bits of security instead of 40. The bridge only sees the session ID and the encrypted package.
 
-## Ponte (W1)
+## Bridge (W1)
 
-Serviço mínimo em Node, num container na VPS, atrás do Caddy em `https://cashly.byescaleira.com/bridge/`. Tudo em memória: reiniciar apaga as sessões, e o app reenvia no próximo ciclo.
+A minimal Node service, in a container on the VPS, behind Caddy at `https://cashly.byescaleira.com/bridge/`. Everything in memory: a restart erases the sessions, and the app resends on the next cycle.
 
-| Método | Caminho | Quem | Faz |
+| Method | Path | Who | Does |
 | --- | --- | --- | --- |
-| `PUT` | `/bridge/v1/snapshots/{sessão}` | app, com `Authorization: Bearer <ownerToken>` | Cria (guarda o hash do dono, expira em 24 h) ou atualiza se o dono confere. Não estende os 24 h. Corpo até 1 MB. |
-| `GET` | `/bridge/v1/snapshots/{sessão}` | página | Devolve o pacote com `ETag` e `updatedAt`; `304` com `If-None-Match`; `404` igual para inexistente e expirado. |
-| `DELETE` | `/bridge/v1/snapshots/{sessão}` | app, com o dono | Apaga. |
-| `GET` | `/bridge/health` | monitoração | `{"ok":true}` |
+| `PUT` | `/bridge/v1/snapshots/{sessão}` | app, with `Authorization: Bearer <ownerToken>` | Creates (stores the owner hash, expires in 24 h) or updates if the owner matches. Does not extend the 24 h. Body up to 1 MB. |
+| `GET` | `/bridge/v1/snapshots/{sessão}` | page | Returns the package with `ETag` and `updatedAt`; `304` with `If-None-Match`; `404` the same for nonexistent and expired. |
+| `DELETE` | `/bridge/v1/snapshots/{sessão}` | app, with the owner | Deletes. |
+| `GET` | `/bridge/health` | monitoring | `{"ok":true}` |
 
-- O ID da sessão é o base64url de 16 bytes (22 caracteres).
-- **Limites por IP:** `GET` 120 por minuto (a página espera o QR ser lido com uma busca a cada 2 s); `PUT` e `DELETE` 60 por minuto. Acima disso, `429`.
-- **CORS:** `GET` só para a origem `https://cashly.byescaleira.com`. O app não precisa de CORS.
-- **Logs:** sem corpo e só os 6 primeiros caracteres da sessão.
-- **Link universal:** o site publica `/.well-known/apple-app-site-association` com `com.byescaleira.cashly` e o caminho `/link`; o app ganha `applinks:cashly.byescaleira.com`. Sem o app instalado, `/link` mostra "Abra com o Cashly" e o link da App Store.
+- The session ID is the base64url of 16 bytes (22 characters).
+- **Limits per IP:** `GET` 120 per minute (the page waits for the QR to be read with one fetch every 2 s); `PUT` and `DELETE` 60 per minute. Above that, `429`.
+- **CORS:** `GET` only for the origin `https://cashly.byescaleira.com`. The app does not need CORS.
+- **Logs:** no body and only the first 6 characters of the session.
+- **Universal link:** the site publishes `/.well-known/apple-app-site-association` with `com.byescaleira.cashly` and the path `/link`; the app gets `applinks:cashly.byescaleira.com`. Without the app installed, `/link` shows "Abra com o Cashly" and the App Store link.
 
-## Resumo do mês (o que o app envia, antes de cifrar)
+## Month summary (what the app sends, before encrypting)
 
 ```json
 {
@@ -69,14 +69,14 @@ Serviço mínimo em Node, num container na VPS, atrás do Caddy em `https://cash
 }
 ```
 
-- Valores em unidades da moeda do perfil (já convertidos como o app mostra), com os números calculados pelo próprio app (os mesmos do Início e de Metas). A web não recalcula nada.
-- `pace` é `onTrack`, `ahead` (gastando mais rápido que o mês) ou `over` (passou do planejado). `color` usa os nomes da paleta (`olive`, `rust`, `mustard`, `teal`, `denim`, `plum`, `brown`, `orange`). `symbol` é o nome do SF Symbol; a web desenha um ícone próprio quando conhece o nome e a inicial da categoria quando não conhece.
-- Somente o perfil atual e o mês atual; até 300 transações (as mais recentes).
-- `kind` é `expense` ou `income`; `status` é `paid`, `toPay`, `toReceive` ou `canceled`. `upcoming` são as despesas a pagar do mês, em ordem de vencimento. As chaves do JSON saem em ordem alfabética (o conteúdo é o mesmo).
+- Values in units of the profile's currency (already converted as the app shows them), with the numbers calculated by the app itself (the same ones as Home and Goals). The web recalculates nothing.
+- `pace` is `onTrack`, `ahead` (spending faster than the month) or `over` (went past the planned amount). `color` uses the palette names (`olive`, `rust`, `mustard`, `teal`, `denim`, `plum`, `brown`, `orange`). `symbol` is the SF Symbol name; the web draws its own icon when it knows the name and the category's initial when it does not.
+- Only the current profile and the current month; up to 300 transactions (the most recent).
+- `kind` is `expense` or `income`; `status` is `paid`, `toPay`, `toReceive` or `canceled`. `upcoming` are the month's expenses to pay, in due-date order. The JSON keys come out in alphabetical order (the content is the same).
 
-## Seções extras do resumo (W5, 18/10/2026)
+## Extra summary sections (W5, 2026-10-18)
 
-Depois do primeiro teste real, o resumo ganhou as seções do Início, de Insights e da Jornada. Todas são **opcionais**: o app manda o que tiver e a página esconde o que faltar. O `v` de dentro do resumo continua `1` (só campos novos).
+After the first real test, the summary gained the sections of Home, Insights and Journey. All of them are **optional**: the app sends what it has and the page hides what is missing. The `v` inside the summary stays `1` (new fields only).
 
 ```json
 {
@@ -94,22 +94,22 @@ Depois do primeiro teste real, o resumo ganhou as seções do Início, de Insigh
 }
 ```
 
-- `daily`: gasto de cada dia do mês, do dia 1 até hoje (despesas pagas e a pagar, sem as canceladas), pelo mesmo razão do motor de análise (`LedgerSnapshot.spent(in:throughDay:)`). A soma dá o "já gasto" da previsão; pode ser menor que `month.spent`, que inclui despesas com data depois de hoje. A página desenha barras por dia e a linha do ritmo planejado (`month.planned / dias do mês`, acumulado).
-- `forecast`: a mesma previsão do Início/Insights (`MonthPace`, onde o mês fecha). `spent` é o valor previsto para o fim do mês, `planned` é o planejado que a previsão usa (todos os orçamentos do mês) e `available = planned - spent`. `outcome` é `over` quando a previsão passa do planejado, `under` quando fica abaixo e `onPlan` quando fecha exatamente nele (em centavos), como o chip "acima/abaixo do plano" do app. **Só vem quando o mês tem planejamento** (sem plano, o app não tem com o que comparar).
-- `categories`: até 8 categorias por gasto do mês (os mesmos `categoryExpenses` do Início), em ordem decrescente; o que sobra, inclusive categorias que não existem mais, vira um 9º item `Other` (nome já traduzido pelo app, `symbol` `ellipsis`, `color` `brown`). `share` é a fração do gasto total do mês. Fica de fora sem gasto.
-- `tags`: até 8 tags por gasto do mês (`tagExpenses` do Início); `count` é quantas despesas do mês têm a tag. Fica de fora sem tag com gasto.
-- `history`: até 6 meses, do mais antigo ao atual, cada um com o planejado, o gasto e o recebido do mesmo resumo que o Início mostra para aquele mês. Começa no primeiro mês com algum dado (o atual sempre vem), para quem começou há pouco não ver colunas vazias.
-- `savings`: o que sobrou no mês (`income - spent`, o `netTotal` do Início, podendo ser negativo), a taxa sobre a receita e a média das taxas dos meses de `history` que tiveram receita. **Só vem quando o mês atual tem receita** (sem receita não há taxa).
-- `score`: a pontuação do mês do Início, **na mesma escala do app: de 200 a 1000 (`max` = 1000)**, não 0–100, com `label` (o nível: Healthy, Over budget, At risk, Critical) e `detail` (a frase do nível) já traduzidos no idioma do app.
-- `journey`: nível, título do nível (traduzido), progresso até o próximo nível (0–1), sequência atual em dias e o desafio ativo, se houver: `title` é o nome do desafio, `progress` é a barra do app (0–1; nos desafios de limite, a fração do limite já usada) e `endsOn` é o último dia do desafio. Fica de fora se a Jornada estiver desligada (flag remota `journey` ou o ajuste "Mostrar Jornada").
-- Proporções (`share`, `rate`, `averageRate`, `progress`) arredondadas em 2 casas, como as do mês. As seções que dependem do histórico inteiro (`daily`, `forecast`, `journey`) ficam de fora enquanto o iCloud ainda está trazendo dados.
-- Textos que vêm prontos do app (`label`, `detail`, `levelTitle`, `challenge.title`, `Other`) seguem o `locale` do resumo; o resto da página segue o `?locale=`.
+- `daily`: spending for each day of the month, from day 1 until today (paid and to-pay expenses, without the canceled ones), from the same ledger as the analysis engine (`LedgerSnapshot.spent(in:throughDay:)`). The sum gives the "already spent" of the forecast; it may be lower than `month.spent`, which includes expenses dated after today. The page draws bars per day and the planned pace line (`month.planned / dias do mês`, cumulative).
+- `forecast`: the same forecast as Home/Insights (`MonthPace`, where the month closes). `spent` is the amount predicted for the end of the month, `planned` is the planned amount the forecast uses (all the month's budgets) and `available = planned - spent`. `outcome` is `over` when the forecast goes past the planned amount, `under` when it stays below and `onPlan` when it closes exactly on it (in cents), like the app's "above/below the plan" chip. **It only comes when the month has a plan** (without a plan, the app has nothing to compare with).
+- `categories`: up to 8 categories by spending in the month (the same `categoryExpenses` as Home), in descending order; what is left, including categories that no longer exist, becomes a 9th item `Other` (name already translated by the app, `symbol` `ellipsis`, `color` `brown`). `share` is the fraction of the month's total spending. Left out when there is no spending.
+- `tags`: up to 8 tags by spending in the month (`tagExpenses` from Home); `count` is how many of the month's expenses have the tag. Left out when no tag has spending.
+- `history`: up to 6 months, from the oldest to the current one, each with the planned, spent and received amounts from the same summary Home shows for that month. It starts at the first month with any data (the current one always comes), so that someone who started recently does not see empty columns.
+- `savings`: what was left over in the month (`income - spent`, Home's `netTotal`, which can be negative), the rate over income and the average of the rates of the `history` months that had income. **It only comes when the current month has income** (without income there is no rate).
+- `score`: the month's score from Home, **on the same scale as the app: from 200 to 1000 (`max` = 1000)**, not 0–100, with `label` (the level: Healthy, Over budget, At risk, Critical) and `detail` (the level's sentence) already translated into the app's language.
+- `journey`: level, level title (translated), progress to the next level (0–1), current streak in days and the active challenge, if any: `title` is the challenge name, `progress` is the app's bar (0–1; in limit challenges, the fraction of the limit already used) and `endsOn` is the challenge's last day. Left out if Journey is turned off (remote flag `journey` or the setting "Mostrar Jornada").
+- Ratios (`share`, `rate`, `averageRate`, `progress`) rounded to 2 places, like the month's. The sections that depend on the whole history (`daily`, `forecast`, `journey`) are left out while iCloud is still bringing data in.
+- Texts that come ready from the app (`label`, `detail`, `levelTitle`, `challenge.title`, `Other`) follow the summary's `locale`; the rest of the page follows `?locale=`.
 
-## Jornada na página e campos opcionais (19/10/2026)
+## Journey on the page and optional fields (2026-10-19)
 
-Com o resumo de hoje, a aba Jornada da web mostra: o nível com a barra até o próximo e a porcentagem, a barra de 5 segmentos do título atual e o nível do próximo título (títulos a cada 5 níveis, então dá para calcular), a sequência com a próxima marca (7, 30, 100 ou 365 dias) e os dias que faltam, o desafio ativo com a barra, o fim e os dias que faltam (contados de `month.today`), o "Mês no azul" (pontuação do `score` contra 895, com os 200 XP do fechamento) e a tabela "Como ganhar XP" (valores da seção XP e níveis de `docs/gamification.md`).
+With today's summary, the web Journey tab shows: the level with the bar to the next one and the percentage, the 5-segment bar of the current title and the next title's level (titles every 5 levels, so it can be calculated), the streak with the next milestone (7, 30, 100 or 365 days) and the days left, the active challenge with the bar, the end and the days left (counted from `month.today`), the "Mês no azul" (the `score` against 895, with the 200 XP of the closing) and the "Como ganhar XP" table (values from the XP and levels section of `docs/gamification.md`).
 
-A página lê os campos abaixo, todos opcionais, e esconde o que não vier (um app mais antigo manda só `level`, `levelTitle`, `progress`, `streak` e `challenge` com `title`, `progress` e `endsOn`). Desde 19/10/2026 o app (`CashlyWeb`, `WebSnapshot+Journey.swift`) manda todos, tirados do mesmo `GameProgress` da aba Jornada e com os textos no idioma do app:
+The page reads the fields below, all optional, and hides what does not come (an older app sends only `level`, `levelTitle`, `progress`, `streak` and `challenge` with `title`, `progress` and `endsOn`). Since 2026-10-19 the app (`CashlyWeb`, `WebSnapshot+Journey.swift`) sends all of them, taken from the same `GameProgress` as the Journey tab and with the texts in the app's language:
 
 ```json
 "journey": {
@@ -126,44 +126,44 @@ A página lê os campos abaixo, todos opcionais, e esconde o que não vier (um a
 }
 ```
 
-- `xp`: XP total do perfil. A página calcula o começo e o fim do nível por `50 × n × (n + 1)` e mostra "x de y XP" e "faltam z XP".
-- `nextTitle`: título do próximo bloco de 5 níveis, já traduzido.
-- `best`, `freezes`, `trackedToday`: recorde, congelamentos disponíveis e se o dia de hoje já está feito.
-- `days`: os últimos 7 dias, do mais antigo a hoje, com `state` `tracked`, `frozen`, `missed` ou `pending` (a mesma faixa da aba Jornada).
-- `challenge.xp` e `challenge.detail`: XP do desafio e a legenda da medida (`ChallengeMeasure`), já traduzida.
-- `missions`: as três missões da semana (`title` traduzido, `done`/`target`, `xp`) e o dia em que renovam.
-- `achievements`: desbloqueadas e total, as três mais próximas (as mesmas da aba Jornada, sem as secretas nem as do Pro) e as três últimas desbloqueadas, com `tier` `bronze`, `silver` ou `gold`.
+- `xp`: the profile's total XP. The page calculates the start and end of the level by `50 × n × (n + 1)` and shows "x de y XP" and "faltam z XP".
+- `nextTitle`: title of the next block of 5 levels, already translated.
+- `best`, `freezes`, `trackedToday`: record, freezes available and whether today is already done.
+- `days`: the last 7 days, from the oldest to today, with `state` `tracked`, `frozen`, `missed` or `pending` (the same strip as the Journey tab).
+- `challenge.xp` and `challenge.detail`: the challenge's XP and the caption of the measure (`ChallengeMeasure`), already translated.
+- `missions`: the week's three missions (`title` translated, `done`/`target`, `xp`) and the day they renew.
+- `achievements`: unlocked and total, the three closest (the same as the Journey tab, without the secret ones or the Pro ones) and the three most recently unlocked, with `tier` `bronze`, `silver` or `gold`.
 
-Como o app monta: `nextTitle` falta só no último bloco de títulos; em `days`, hoje sem registro é `pending` e um dia coberto por congelamento é `frozen`; `challenge.detail` é a mesma legenda de `ChallengeState.caption`; `renewsOn` é a segunda-feira seguinte; em `next`, `done` e `target` só vêm quando a meta passa de 1 e `xp` falta nas conquistas do Pro (valem 0 XP). As datas de desbloqueio são as que a aba Jornada grava no aparelho (`AchievementUnlocks`); conquistas desbloqueadas antes de existir a gravação entram depois das datadas, sem `unlockedOn`. Os textos de missões, conquistas e da legenda do desafio passaram do `FeatureJourney` para o `CashlyGame`, para app e web usarem a mesma fonte.
+How the app builds it: `nextTitle` is missing only in the last block of titles; in `days`, today without a record is `pending` and a day covered by a freeze is `frozen`; `challenge.detail` is the same caption as `ChallengeState.caption`; `renewsOn` is the following Monday; in `next`, `done` and `target` only come when the goal is more than 1 and `xp` is missing on Pro achievements (they are worth 0 XP). The unlock dates are the ones the Journey tab records on the device (`AchievementUnlocks`); achievements unlocked before the recording existed come after the dated ones, without `unlockedOn`. The texts of missions, achievements and the challenge caption moved from `FeatureJourney` to `CashlyGame`, so the app and the web use the same source.
 
-## Ponte pausada
+## Paused bridge
 
-Quando o admin pausa a ponte, `PUT`, `GET` e `DELETE` respondem `503 {"error":"paused"}`. A página mostra "O Cashly na Web está em pausa por alguns minutos" e tenta de novo a cada minuto; o app mostra o chip "Pausado" e reenvia quando voltar. A flag remota `web` desligada esconde a função no app sem tocar na VPS (o app lê as flags do CloudKit público).
+When the admin pauses the bridge, `PUT`, `GET` and `DELETE` answer `503 {"error":"paused"}`. The page shows "O Cashly na Web está em pausa por alguns minutos" and tries again every minute; the app shows the "Pausado" chip and resends when it is back. The remote flag `web` turned off hides the feature in the app without touching the VPS (the app reads the flags from public CloudKit).
 
-No app, `503` com `{"error":"paused"}` em `PUT` ou `DELETE` vira `WebBridgeError.paused`, um estado próprio, separado de falha: a sessão fica guardada com o chip "Pausado" (mostarda, o mesmo termo e a mesma cor da sessão sem Pro) e o rodapé "O Cashly na Web está em pausa por alguns minutos. Seu mês é enviado de novo quando você abrir o Cashly ou mudar seus dados.". O reenvio acontece pelos gatilhos de sempre (voltar ao primeiro plano, mudança nos dados, perfil, moeda ou idioma), sem timer. Ao conectar ou desconectar com a ponte pausada, o alerta diz "O Cashly na Web está em pausa por alguns minutos. Tente de novo mais tarde.". Outro `503` continua sendo indisponibilidade comum.
+In the app, `503` with `{"error":"paused"}` on `PUT` or `DELETE` becomes `WebBridgeError.paused`, a state of its own, separate from failure: the session is kept with the "Pausado" chip (mustard, the same wording and the same color as the session without Pro) and the footer "O Cashly na Web está em pausa por alguns minutos. Seu mês é enviado de novo quando você abrir o Cashly ou mudar seus dados.". The resend happens through the usual triggers (back to the foreground, a change in data, profile, currency or language), with no timer. When connecting or disconnecting with the bridge paused, the alert says "O Cashly na Web está em pausa por alguns minutos. Tente de novo mais tarde.". Any other `503` is still ordinary unavailability.
 
-## Página (W3)
+## Page (W3)
 
-`/app` com o mesmo módulo de `?locale=` da landing. Antes do pareamento: o QR grande com os passos e "Aguardando o iPhone…". Depois: um **painel web** (não uma coluna de iPad), com o design system do app:
+`/app` with the same `?locale=` module as the landing page. Before pairing: the large QR with the steps and "Aguardando o iPhone…". After: a **web dashboard** (not an iPad column), with the app's design system:
 
-- **Barra lateral** com o perfil (iniciais na cor do perfil e o mês), navegação (Visão geral, Transações, Orçamentos e Jornada, esta só quando o resumo traz `journey`), "Atualizado há X min" e "Sair". Abaixo de 860 px vira uma barra superior com abas roláveis.
-- **Visão geral:** linha de indicadores (disponível, gasto com a barra de ritmo e a marca do dia, receitas, planejado), gastos por dia, resumo rápido (previsão, economia, pontuação), últimos meses, próximas contas, transações recentes e maiores categorias.
-- **Transações:** tabela com busca (descrição, categoria e tag), filtro Todas/Despesas/Receitas e por categoria, ordenação por data ou valor, situação em chip e total do filtro; no celular cada linha vira um cartão.
-- **Orçamentos:** orçamentos com barra, valor e porcentagem; categorias com a barra de participação empilhada; tags.
+- **Sidebar** with the profile (initials in the profile's color and the month), navigation (Visão geral, Transações, Orçamentos and Jornada, the last only when the summary brings `journey`), "Atualizado há X min" and "Sair". Below 860 px it becomes a top bar with scrollable tabs.
+- **Overview:** a row of indicators (available, spent with the pace bar and the day marker, income, planned), spending per day, quick summary (forecast, savings, score), recent months, upcoming bills, recent transactions and largest categories.
+- **Transactions:** a table with search (description, category and tag), filter All/Expenses/Income and by category, sorting by date or amount, status in a chip and the filter's total; on mobile each row becomes a card.
+- **Budgets:** budgets with a bar, amount and percentage; categories with the stacked share bar; tags.
 
-O QR é gerado no navegador (`qrcode-generator` em `site/vendor`). Recarregar mantém a sessão enquanto a chave estiver no IndexedDB e a ponte tiver o pacote.
+The QR is generated in the browser (`qrcode-generator` in `site/vendor`). Reloading keeps the session as long as the key is in IndexedDB and the bridge has the package.
 
-## Privacidade
+## Privacy
 
-A política ganha um item: com o Cashly na Web ligado, um resumo do mês sai do aparelho **cifrado de ponta a ponta** para o navegador cujo QR o iPhone leu, fica até 24 horas na ponte e só abre naquele navegador; nós não conseguimos ler. O rótulo da App Store continua "Dados não coletados", porque nem o desenvolvedor nem terceiros têm acesso ao conteúdo.
+The policy gains one item: with Cashly Web on, a month summary leaves the device **end-to-end encrypted** for the browser whose QR the iPhone read, stays up to 24 hours on the bridge and only opens in that browser; we cannot read it. The App Store label stays "Data Not Collected", because neither the developer nor third parties have access to the content.
 
-## Fases
+## Phases
 
-- **W1, ponte** na VPS, com testes de criar, atualizar com e sem dono, ler, expirar, apagar e limites.
-- **W2, app:** leitura do QR (link universal e leitor dentro do app), ECDH + HKDF + AES-GCM (CryptoKit), montagem do resumo, envio e reenvio, lista de sessões com "Desconectar"; portão do Pro; textos nos 10 idiomas; testes do resumo e do vetor v2.
-- **W3, página** `/app` decifrando o mesmo vetor de teste.
-- **W4, verificação:** iPhone físico mais navegador, QR lido pela Câmera e pelo app, sessão expirada, "Desconectar", dois navegadores e troca de perfil.
+- **W1, bridge** on the VPS, with tests for create, update with and without the owner, read, expire, delete and limits.
+- **W2, app:** QR reading (universal link and reader inside the app), ECDH + HKDF + AES-GCM (CryptoKit), summary assembly, send and resend, session list with "Desconectar"; Pro gate; texts in the 10 languages; tests of the summary and of the v2 vector.
+- **W3, page** `/app` decrypting the same test vector.
+- **W4, verification:** physical iPhone plus browser, QR read by the Camera and by the app, expired session, "Desconectar", two browsers and profile switching.
 
-## Vetor de teste compartilhado
+## Shared test vector
 
-`docs/web-test-vector-v2.json`: app e página reproduzem o mesmo segredo, a mesma chave e o mesmo pacote a partir das chaves fixas. O `docs/web-test-vector.json` (v1, código digitado) fica só como histórico do primeiro desenho.
+`docs/web-test-vector-v2.json`: the app and the page reproduce the same secret, the same key and the same package from the fixed keys. `docs/web-test-vector.json` (v1, typed code) stays only as history of the first design.

@@ -1,61 +1,61 @@
-# Atualização obrigatória e recomendada (18/10/2026)
+# Mandatory and recommended update (2026-10-18)
 
-O Cashly lê do CloudKit público uma política de versões por plataforma e decide sozinho se está em dia, se recomenda atualizar ou se bloqueia. Quem edita a política é o admin (aba **Versões**, `docs/admin.md`); o app só lê.
+Cashly reads a per-platform version policy from public CloudKit and decides on its own whether it is up to date, whether to recommend updating or whether to block. The admin edits the policy (**Versions** tab, `docs/admin.md`); the app only reads.
 
-## Regra
+## Rule
 
-Registro `AppRelease` por plataforma (`ios` vale para iPhone e iPad, `macos`, `visionos`) com versão mínima, build mínima, versão recomendada e build recomendada. O app compara com a própria `CFBundleShortVersionString` e `CFBundleVersion`:
+One `AppRelease` record per platform (`ios` covers iPhone and iPad, `macos`, `visionos`) with minimum version, minimum build, recommended version and recommended build. The app compares with its own `CFBundleShortVersionString` and `CFBundleVersion`:
 
-| Estado | Quando | O que acontece |
+| State | When | What happens |
 | --- | --- | --- |
-| `required` | versão instalada < versão mínima **ou** build instalada < build mínima | tela de bloqueio no lugar do app inteiro |
-| `recommended` | não está bloqueado, mas versão < recomendada **ou** build < recomendada | aviso dispensável, uma vez por versão recomendada (`1.2.0 (80)`) |
-| `current` | o resto, inclusive sem registro para a plataforma | nada |
+| `required` | installed version < minimum version **or** installed build < minimum build | lock screen in place of the whole app |
+| `recommended` | not blocked, but version < recommended **or** build < recommended | dismissible notice, once per recommended version (`1.2.0 (80)`) |
+| `current` | everything else, including no record for the platform | nothing |
 
-- Versões comparam por número, parte a parte (`1.10.0` > `1.9.2`, `1.0` = `1.0.0`). No app aceita de 1 a 3 partes; o admin exige `x.y.z`.
-- Sem texto livre: título e mensagem são fixos e traduzidos no catálogo.
-- O app nunca bloqueia se não consegue ler a própria versão e build, e trata recomendada abaixo da mínima como igual à mínima.
-- Código: `CashlyDomain/Update` (`AppVersion`, `AppRelease`, `UpdateState`, `AppReleaseStore`), `CashlyData/Services/CloudKitAppReleaseSource.swift`, `FeatureCore/Update/AppUpdateModel.swift`, telas em `AppShell/Update`.
+- Versions are compared by number, part by part (`1.10.0` > `1.9.2`, `1.0` = `1.0.0`). The app accepts 1 to 3 parts; the admin requires `x.y.z`.
+- No free text: title and message are fixed and translated in the catalog.
+- The app never blocks if it cannot read its own version and build, and treats a recommended version below the minimum as equal to the minimum.
+- Code: `CashlyDomain/Update` (`AppVersion`, `AppRelease`, `UpdateState`, `AppReleaseStore`), `CashlyData/Services/CloudKitAppReleaseSource.swift`, `FeatureCore/Update/AppUpdateModel.swift`, screens in `AppShell/Update`.
 
-## Leitura e cache
+## Reading and cache
 
-- O app busca o registro pelo `recordName` igual à plataforma (`CKDatabase.record(for:)`), sem consulta; registro inexistente (`unknownItem`) significa "sem política". Registro com campos inválidos conta como falha de leitura.
-- A última política lida fica em `app-release.json` no app group `group.com.byescaleira` (pasta `cashly`), para widgets e intents enxergarem. Sem app group, cai na Application Support.
-- **Sem rede, vale o cache.** Falha de leitura nunca apaga a política guardada, então o modo avião não escapa do bloqueio.
-- Lê ao abrir e ao voltar para o primeiro plano, com intervalo mínimo de 15 minutos entre leituras (1 minuto enquanto está bloqueado, para soltar logo depois de o admin baixar a mínima). Se a última política guardada já bloqueia, a abertura espera a leitura antes de decidir.
-- No simulador não há leitura do CloudKit (igual às flags); vale só a simulação.
+- The app fetches the record by `recordName` equal to the platform (`CKDatabase.record(for:)`), without a query; a missing record (`unknownItem`) means "no policy". A record with invalid fields counts as a read failure.
+- The last policy read is kept in `app-release.json` in the app group `group.com.byescaleira` (folder `cashly`), so widgets and intents can see it. Without an app group, it falls back to Application Support.
+- **Without a network, the cache applies.** A read failure never erases the stored policy, so airplane mode does not escape the lock.
+- It reads on launch and when returning to the foreground, with a minimum interval of 15 minutes between reads (1 minute while blocked, to release soon after the admin lowers the minimum). If the last stored policy already blocks, launch waits for the read before deciding.
+- In the simulator there is no CloudKit read (same as the flags); only the simulation applies.
 
-## O que para no bloqueio
+## What stops on the lock
 
-- **A interface:** a tela de bloqueio substitui o app inteiro (e a janela de Ajustes no Mac), entra e sai com fade (`.opacity`, `easeOut` de 0,2 s, como o bloqueio do app) e usa a animação `.launch` em loop: conta como uma tela de bloqueio (`motion-and-lottie.md` §4.3), igual à de Face ID. O texto cita as versões e cabe em 3 linhas: "Version 1.0 is no longer supported. Update to 1.1.0 or later. You can still export your data." (com a build entre parênteses só quando as versões são iguais e a build fica abaixo); sem política no cache fica o texto genérico, inclusive na simulação. O aviso recomendado diz "Version 1.2.0 is available…". Com o bloqueio por Face ID ligado, o `PrivacyShield` cobre também esta tela, então exportar exige autenticar. Botões: **Update** (abre `https://apps.apple.com/app/id6821986667`, do `CashlyAppStoreID` do Info.plist) e **Export Data** (JSON ou CSV, o mesmo fluxo de Ajustes › Dados e Backup). Os dados nunca ficam presos.
-- **Siri, Atalhos e App Intents:** `CashlyServices.workspace` lê o cache e lança `UpdateRequiredError` ("Update Cashly in the App Store to keep using it. Your data is safe."). Vale também para as ações das notificações (marcar como pago, adiar, classificar captura), que ficam sem efeito.
-- **iCloud:** a biblioteca abre sem sincronização e os espelhos de CKSyncEngine dos perfis compartilhados não iniciam.
-- **MCP e Cashly na Web:** não ligam.
-- **Widgets:** só leem o último resumo. O único controle interativo (`NewExpenseIntent`) apenas abre o app, que mostra o bloqueio.
-- O backup automático semanal continua (só grava uma cópia local ou no iCloud Drive).
+- **The interface:** the lock screen replaces the whole app (and the Settings window on Mac), enters and leaves with a fade (`.opacity`, `easeOut` of 0.2 s, like the app lock) and uses the `.launch` animation in a loop: it counts as a lock screen (`motion-and-lottie.md` §4.3), same as the Face ID one. The text mentions the versions and fits in 3 lines: "Version 1.0 is no longer supported. Update to 1.1.0 or later. You can still export your data." (with the build in parentheses only when the versions are equal and the build is below); with no policy in the cache the generic text stays, including in the simulation. The recommended notice says "Version 1.2.0 is available…". With the Face ID lock on, the `PrivacyShield` also covers this screen, so exporting requires authenticating. Buttons: **Update** (opens `https://apps.apple.com/app/id6821986667`, from the Info.plist `CashlyAppStoreID`) and **Export Data** (JSON or CSV, the same flow as Ajustes › Dados e Backup). The data is never trapped.
+- **Siri, Shortcuts and App Intents:** `CashlyServices.workspace` reads the cache and throws `UpdateRequiredError` ("Update Cashly in the App Store to keep using it. Your data is safe."). It also applies to the notification actions (mark as paid, snooze, classify capture), which have no effect.
+- **iCloud:** the library opens without sync and the CKSyncEngine mirrors of the shared profiles do not start.
+- **MCP and Cashly on the Web:** they do not start.
+- **Widgets:** they only read the last summary. The only interactive control (`NewExpenseIntent`) just opens the app, which shows the lock.
+- Weekly automatic backup continues (it only writes a local copy or one on iCloud Drive).
 
-## Bloqueio com o app aberto
+## Lock with the app open
 
-`UpdateHoldModel` (`FeatureCore/Update`) liga e desliga as conexões conforme `isRequired`. O `CashlyBootstrap` entrega a lista ao abrir a biblioteca (`attach`) e chama `apply()` a cada mudança do estado; as transições rodam em fila e, se o estado vira de novo no meio, o model termina no estado atual.
+`UpdateHoldModel` (`FeatureCore/Update`) turns the connections on and off according to `isRequired`. The `CashlyBootstrap` hands over the list when opening the library (`attach`) and calls `apply()` on each state change; transitions run in a queue and, if the state flips again in the middle, the model ends in the current state.
 
-| Conexão | Bloqueio chega | Bloqueio sai |
+| Connection | Lock arrives | Lock leaves |
 | --- | --- | --- |
-| Servidor MCP | `suspend()` e o model é descartado | novo `MCPModel` se a flag estiver ligada; o servidor só sobe se estava ligado nos Ajustes e com Pro |
-| Cashly na Web | `settings.web = nil` | novo `WebSharingModel` (iOS, com a flag) com as sessões guardadas |
-| Perfis compartilhados | `SharingCoordinator.stop()`: cancela as operações e solta os dois CKSyncEngine, guardando o estado | `start()` recria os motores a partir do estado guardado e reconcilia |
-| Sincronização do SwiftData | segue | segue como abriu |
+| MCP server | `suspend()` and the model is discarded | new `MCPModel` if the flag is on; the server only starts if it was on in Settings and with Pro |
+| Cashly on the Web | `settings.web = nil` | new `WebSharingModel` (iOS, with the flag) with the stored sessions |
+| Shared profiles | `SharingCoordinator.stop()`: cancels the operations and releases the two CKSyncEngine, keeping the state | `start()` recreates the engines from the stored state and reconciles |
+| SwiftData sync | continues | continues as it opened |
 
-- Abertura bloqueada não liga nada; se o bloqueio sai depois, tudo liga como numa abertura normal, inclusive os perfis compartilhados.
-- `CashlyServices.startSharing` e `stopSharing` entram numa fila, então um bloqueio que chega durante a partida do social para logo depois dela.
-- O SwiftData não desliga o CloudKit de um `ModelContainer` aberto. Trocar o container por um sem nuvem exigiria soltar todas as referências ao antigo (janela, models, intents, change feeds) antes de abrir outro sobre o mesmo arquivo, sem como confirmar que o espelhamento do Core Data terminou; dois coordenadores no mesmo store, um deles espelhando, arriscam o histórico e um reimport inteiro. Como no bloqueio nada grava na base principal (interface, intents e ações de notificação param), o espelhamento só recebe o que vem de outros aparelhos. Por isso a sincronização do SwiftData segue até fechar o app quando o bloqueio chega aberto, e só volta ao reabrir quando a abertura foi bloqueada.
+- A blocked launch turns nothing on; if the lock leaves later, everything turns on as in a normal launch, including the shared profiles.
+- `CashlyServices.startSharing` and `stopSharing` go into a queue, so a lock that arrives during the social start stops right after it.
+- SwiftData does not turn off CloudKit of an open `ModelContainer`. Swapping the container for one without cloud would require releasing all references to the old one (window, models, intents, change feeds) before opening another over the same file, with no way to confirm that the Core Data mirroring has finished; two coordinators on the same store, one of them mirroring, risk the history and a full reimport. Since under the lock nothing writes to the main database (interface, intents and notification actions stop), the mirroring only receives what comes from other devices. So SwiftData sync continues until the app is closed when the lock arrives while open, and only comes back on reopening when the launch was blocked.
 
-## Desenvolvimento
+## Development
 
-- Build Debug nunca bloqueia: lê e mostra a política real, mas o estado efetivo é o simulado.
-- Ajustes › Developer › **App Updates**: simular `Update recommended` ou `Update required`, ver versão instalada, estado e política remotos, última leitura e **Check Now**. A simulação fica no mesmo cache, então intents também a enxergam. Para capturar com versões, gravar no cache uma `release` junto com o `simulated`, por exemplo `{"release":{"minimumVersion":"1.1.0","minimumBuild":1,"recommendedVersion":"1.2.0","recommendedBuild":1},"simulated":"required"}`. Na tela de bloqueio simulada aparece **Stop Simulating**.
+- A Debug build never blocks: it reads and shows the real policy, but the effective state is the simulated one.
+- Ajustes › Developer › **App Updates**: simulate `Update recommended` or `Update required`, see the installed version, the remote state and policy, the last read and **Check Now**. The simulation stays in the same cache, so intents also see it. To capture with versions, write a `release` into the cache together with the `simulated`, for example `{"release":{"minimumVersion":"1.1.0","minimumBuild":1,"recommendedVersion":"1.2.0","recommendedBuild":1},"simulated":"required"}`. On the simulated lock screen **Stop Simulating** appears.
 
-## Como testar
+## How to test
 
-1. Testes: `AppReleaseTests` (comparação, regra, cache), `AppReleaseRecordTests` (leitura do registro), `AppUpdateModelTests` (fontes falsas: bloqueio, cache offline, intervalo, aviso uma vez por versão, simulação), `UpdateHoldModelTests` (fontes falsas: abertura livre e bloqueada, bloqueio e liberação com o app aberto, modo avião, simulação, estado que vira no meio da transição). Admin: `cd admin && npm test`.
-2. Debug: simular cada estado no Developer, conferir a tela, o export e um atalho da Siri respondendo o erro. Com MCP e Web ligados, simular `Update required` e depois `Stop Simulating`: o servidor MCP e a ponte caem e voltam sem reabrir o app.
-3. Bloqueio real: precisa de configuração Release. Instalada pelo Xcode (assinatura de desenvolvimento) ela lê o ambiente Desenvolvimento; TestFlight e App Store leem Produção. No admin, no ambiente certo, gravar mínima acima da build instalada; abrir o app, ver o bloqueio, ligar o modo avião e reabrir (continua bloqueado); remover a política e voltar para o primeiro plano depois de 1 minuto (solta). Repetir com só a recomendada acima para ver o aviso uma única vez.
+1. Tests: `AppReleaseTests` (comparison, rule, cache), `AppReleaseRecordTests` (record reading), `AppUpdateModelTests` (fake sources: lock, offline cache, interval, notice once per version, simulation), `UpdateHoldModelTests` (fake sources: free and blocked launch, lock and release with the app open, airplane mode, simulation, a state that flips in the middle of the transition). Admin: `cd admin && npm test`.
+2. Debug: simulate each state in Developer, check the screen, the export and a Siri shortcut answering the error. With MCP and Web on, simulate `Update required` and then `Stop Simulating`: the MCP server and the bridge go down and come back without reopening the app.
+3. Real lock: it needs a Release configuration. Installed by Xcode (development signing) it reads the Development environment; TestFlight and the App Store read Production. In the admin, in the right environment, write a minimum above the installed build; open the app, see the lock, turn on airplane mode and reopen (it stays blocked); remove the policy and return to the foreground after 1 minute (it releases). Repeat with only the recommended one above to see the notice just once.

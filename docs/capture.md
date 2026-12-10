@@ -1,65 +1,65 @@
-# Captura de gastos (fase 9.2, revisada em 13/10/2026)
+# Expense capture (phase 9.2, revised on 2026-10-13)
 
-Objetivo: tornar o registro de um gasto quase automático. O pagamento acontece, o Cashly fica sabendo, propõe categoria e descrição, e a pessoa só confirma — na notificação, na Tela Bloqueada ou de uma vez dentro do app. Referência do usuário: o app Kelo, que oferece um atalho para completar o gasto a cada compra no Apple Pay.
+Goal: make recording an expense almost automatic. The payment happens, Cashly finds out, proposes a category and description, and the person only confirms — in the notification, on the Lock Screen or all at once inside the app. The user's reference: the Kelo app, which offers a shortcut to complete the expense at each Apple Pay purchase.
 
-## O que o iOS permite
+## What iOS allows
 
-| Fonte | Como chega ao Cashly | Cobertura |
+| Source | How it reaches Cashly | Coverage |
 | --- | --- | --- |
-| Apple Pay (qualquer cartão na Carteira: Nubank, Inter, C6, BTG, BB, Caixa, Sicredi…) | Automação "Transação" do app Atalhos, com "Executar imediatamente", chamando um intent do Cashly com valor, estabelecimento, cartão e data | Toda compra feita pelo Apple Pay (iPhone, Watch, online com Apple Pay). Apple Card também informa compras no cartão físico |
-| Compras no cartão físico, Pix, boleto, débito em conta | **Nenhum app pode ler as notificações de outros apps** no iOS, e o Atalhos não tem gatilho "notificação recebida". O caminho é a pessoa compartilhar com o Cashly (texto ou captura de tela do comprovante/notificação) pela folha de compartilhamento | Depende de um toque da pessoa, mas o Cashly lê valor e estabelecimento sozinho |
-| Extrato do banco | Importação de planilha/CSV (já existe pelo Claude Code; entra no app na fase 10) | Lote, depois do fato |
-| Open Finance | Agregador contratado + backend (fase futura, custo recorrente) | Tudo, automático |
+| Apple Pay (any card in Wallet: Nubank, Inter, C6, BTG, BB, Caixa, Sicredi…) | The "Transação" automation in the Shortcuts app, with "Executar imediatamente", calling a Cashly intent with amount, merchant, card and date | Every purchase made through Apple Pay (iPhone, Watch, online with Apple Pay). Apple Card also reports purchases with the physical card |
+| Purchases with the physical card, Pix, boleto, account debit | **No app can read other apps' notifications** on iOS, and Shortcuts has no "notification received" trigger. The way is for the person to share with Cashly (text or a screenshot of the receipt/notification) through the share sheet | Depends on one tap from the person, but Cashly reads amount and merchant on its own |
+| Bank statement | Spreadsheet/CSV import (already exists through Claude Code; comes into the app in phase 10) | Batch, after the fact |
+| Open Finance | Contracted aggregator + backend (future phase, recurring cost) | Everything, automatic |
 
-Conclusão: a automação do Wallet cobre a maior parte das compras do dia a dia; a folha de compartilhamento cobre o resto sem servidor. As duas alimentam a mesma **caixa de entrada**.
+Conclusion: the Wallet automation covers most everyday purchases; the share sheet covers the rest without a server. Both feed the same **inbox**.
 
-## Desenho
+## Design
 
-### Caixa de entrada (`Capture`)
+### Inbox (`Capture`)
 
-Cada pagamento vira uma **captura** antes de virar transação: valor, estabelecimento, cartão, data, origem (`wallet`, `share`, `manual`), sugestão (categoria, descrição, tags) e estado (`pending`, `accepted`, `dismissed`). Fica no banco do app (SwiftData, schema V5), por perfil, sincroniza pelo iCloud como o resto.
+Each payment becomes a **capture** before it becomes a transaction: amount, merchant, card, date, source (`wallet`, `share`, `manual`), suggestion (category, description, tags) and state (`pending`, `accepted`, `dismissed`). It lives in the app's database (SwiftData, schema V5), per profile, and syncs through iCloud like the rest.
 
-- Capturar **não exige Cashly Pro** (a automação não pode falhar em silêncio depois do teste); **converter em transação exige**, como qualquer escrita.
-- Uma captura aceita vira uma transação quitada, sem participantes, e guarda o vínculo para não duplicar se o mesmo pagamento chegar duas vezes (mesmo valor, estabelecimento e minuto).
+- Capturing **does not require Cashly Pro** (the automation must not fail silently after the trial); **turning it into a transaction does**, like any write.
+- An accepted capture becomes a settled transaction, without participants, and keeps the link so it does not duplicate if the same payment arrives twice (same amount, merchant and minute).
 
-### Memória de estabelecimentos (`MerchantMemory`)
+### Merchant memory (`MerchantMemory`)
 
-Para cada estabelecimento normalizado (minúsculas, sem acentos, sem "*", números e sufixos de maquininha), o Cashly lembra a última categoria, descrição e tags usadas. A sugestão de uma captura nova vem daí; sem histórico, cai na categoria mais usada do mês. Cada aceite reforça a memória, então a segunda compra no mesmo lugar já chega pronta.
+For each normalized merchant (lowercase, no accents, no "*", numbers or card-machine suffixes), Cashly remembers the last category, description and tags used. The suggestion for a new capture comes from there; with no history, it falls back to the most used category of the month. Each accept reinforces the memory, so the second purchase at the same place already arrives ready.
 
 ### Intent `CaptureTransactionIntent`
 
-Roda em segundo plano, sem abrir o app: recebe valor, estabelecimento, cartão e data do Atalhos (e, opcionalmente, categoria, descrição e tags, que passam na frente da sugestão aprendida), grava a captura, calcula a sugestão e agenda a notificação. É o intent que a automação do Wallet chama. Os intents atuais (registrar gasto, resumo do mês, saldo da categoria, marcar como paga) continuam para a Siri.
+Runs in the background, without opening the app: receives amount, merchant, card and date from Shortcuts (and, optionally, category, description and tags, which take precedence over the learned suggestion), stores the capture, computes the suggestion and schedules the notification. It is the intent the Wallet automation calls. The current intents (record expense, month summary, category balance, mark as paid) stay for Siri.
 
-### Notificação por captura
+### Notification per capture
 
 "R$ 32,90 em iFood" · "Sugestão: Delivery. Toque para classificar."
 
-- Ações: a categoria sugerida ("Delivery ✓"), mais duas categorias frequentes, "Outra…" (abre o app no editor preenchido) e "Ignorar". As ações são registradas de novo a cada mudança de dados, com as categorias do perfil.
-- Com o aparelho bloqueado as notificações **empilham** na Central de Notificações e cada uma se resolve sozinha; as ações que gravam exigem desbloquear (`authenticationRequired`).
-- O ícone do app mostra o número de capturas pendentes.
+- Actions: the suggested category ("Delivery ✓"), two more frequent categories, "Outra…" (opens the app in the filled editor) and "Ignorar". The actions are registered again at every data change, with the profile's categories.
+- With the device locked, notifications **stack** in Notification Center and each one resolves on its own; the actions that write require unlocking (`authenticationRequired`).
+- The app icon shows the number of pending captures.
 
-### Dentro do app: "Para classificar"
+### Inside the app: "Para classificar"
 
-- Na tela inicial, um cartão "3 gastos para classificar" acima do resumo; em Transações, uma seção no topo.
-- `CaptureReviewScreen`: lista com valor, estabelecimento, cartão e data; cada linha mostra a sugestão como chip. Deslizar para a direita aceita a sugestão, para a esquerda ignora; tocar abre o editor preenchido. Botão "Aceitar todas as sugestões" quando todas têm sugestão, e um modo "uma por vez" (carrossel com os três botões: aceitar, editar, ignorar) para passar rápido pelo lote.
-- Capturas ignoradas somem da lista, mas ficam 30 dias para desfazer.
+- On the home screen, a card "3 gastos para classificar" above the summary; in Transações, a section at the top.
+- `CaptureReviewScreen`: list with amount, merchant, card and date; each row shows the suggestion as a chip. Swiping right accepts the suggestion, left dismisses it; tapping opens the filled editor. An "Aceitar todas as sugestões" button when all have a suggestion, and a "one at a time" mode (carousel with the three buttons: accept, edit, dismiss) to go through the batch quickly.
+- Dismissed captures disappear from the list, but stay for 30 days to undo.
 
-### Folha de compartilhamento (`CashlyShare`)
+### Share sheet (`CashlyShare`)
 
-Extensão que recebe texto e imagens de qualquer app (comprovante do banco, captura de tela da notificação, Pix). Lê valor, estabelecimento e data no aparelho (texto: expressões; imagem: Vision OCR), cria a captura e mostra a mesma notificação. Sem rede, sem servidor.
+Extension that receives text and images from any app (bank receipt, screenshot of the notification, Pix). Reads amount, merchant and date on the device (text: expressions; image: Vision OCR), creates the capture and shows the same notification. No network, no server.
 
-### Guia e Ajustes
+### Guide and Ajustes
 
-- O guia "Registrar num toque" passa a ensinar a automação com imagens, com o botão que abre o app Atalhos e a lista de cartões que valem. Também explica o compartilhamento.
-- Ajustes › Captura: notificar a cada captura (ligado), aceitar sozinho quando a sugestão vier da memória (desligado), e o que fazer com capturas antigas.
+- The "Registrar num toque" guide now teaches the automation with images, with the button that opens the Shortcuts app and the list of cards that count. It also explains sharing.
+- Ajustes › Captura: notify on every capture (on), accept on its own when the suggestion comes from memory (off), and what to do with old captures.
 
-## Etapas
+## Stages
 
-| Etapa | Entrega |
+| Stage | Delivery |
 | --- | --- |
-| 9.2a | Domínio `Capture` + `MerchantMemory`, schema V5, repositório e testes; `CaptureTransactionIntent`; notificação por captura com ações; ícone com contador — feita em 13/10/2026 |
-| 9.2b | "Para classificar": cartão na tela inicial, seção em Transações, `CaptureReviewScreen` com deslizar, "aceitar todas" e modo uma por vez; editor preenchido a partir da captura |
-| 9.2c | Guia "Registrar num toque" refeito, Ajustes › Captura, frases novas da Siri; `CashlyShare` (folha de compartilhamento) com leitura de texto e OCR |
-| 9.2d | Ferramenta MCP para listar/aceitar capturas; widget "Para classificar"; exploração do Open Finance (fase futura) |
+| 9.2a | `Capture` + `MerchantMemory` domain, schema V5, repository and tests; `CaptureTransactionIntent`; notification per capture with actions; icon with counter — done on 2026-10-13 |
+| 9.2b | "Para classificar": card on the home screen, section in Transações, `CaptureReviewScreen` with swiping, "accept all" and one-at-a-time mode; editor filled from the capture |
+| 9.2c | "Registrar num toque" guide redone, Ajustes › Captura, new Siri phrases; `CashlyShare` (share sheet) with text reading and OCR |
+| 9.2d | MCP tool to list/accept captures; "Para classificar" widget; Open Finance exploration (future phase) |
 
-Fora do escopo por limite da plataforma: ler notificações de outros apps, gatilho automático para Pix/boleto/cartão físico sem Apple Pay.
+Out of scope because of platform limits: reading other apps' notifications, an automatic trigger for Pix/boleto/physical card without Apple Pay.

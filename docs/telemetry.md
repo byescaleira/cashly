@@ -1,74 +1,74 @@
-# Métricas de uso e feature flags
+# Usage metrics and feature flags
 
-> Decidido em 11/10/2026: métricas só com as ferramentas da Apple (MetricKit e App Store Connect), sem TelemetryDeck. As feature flags foram implementadas como descrito abaixo.
+> Decided on 2026-10-11: metrics only with Apple's tools (MetricKit and App Store Connect), without TelemetryDeck. The feature flags were implemented as described below.
 
-Proposta para medir o uso do app e ligar ou desligar recursos sem nova versão, mantendo a promessa de privacidade: **nenhum valor, descrição ou nome financeiro sai do aparelho**. O "motor de análise" ([analytics.md](analytics.md)) é outra coisa: ele analisa as finanças da pessoa dentro do aparelho; aqui o assunto é como o produto é usado.
+A proposal to measure how the app is used and to turn features on or off without a new version, keeping the privacy promise: **no financial value, description or name leaves the device**. The "analysis engine" ([analytics.md](analytics.md)) is something else: it analyzes the person's finances inside the device; here the subject is how the product is used.
 
-## Métricas de uso
+## Usage metrics
 
-### Camadas
+### Layers
 
-| Camada | Para quê | Custo |
+| Layer | What it is for | Cost |
 | --- | --- | --- |
-| **MetricKit + Xcode Organizer** | Travamentos, tempo de abertura, consumo de memória e bateria | Grátis, já vem no sistema |
-| **App Store Connect (App Analytics)** | Instalações, retenção, conversão de assinatura, origem | Grátis, só de quem aceitou compartilhar com desenvolvedores |
-| **Eventos de produto (recomendado: TelemetryDeck)** | Funis (onboarding → primeira transação → assinatura), uso de recursos, importações | Plano gratuito cobre o início; SDK em Swift, dados anônimos por padrão, servidor na Europa |
+| **MetricKit + Xcode Organizer** | Crashes, launch time, memory and battery use | Free, already part of the system |
+| **App Store Connect (App Analytics)** | Installs, retention, subscription conversion, source | Free, only from people who agreed to share with developers |
+| **Product events (recommended: TelemetryDeck)** | Funnels (onboarding → first transaction → subscription), feature use, imports | The free plan covers the start; Swift SDK, anonymous data by default, server in Europe |
 
-O TelemetryDeck se encaixa melhor que Firebase ou Mixpanel: não usa identificador de publicidade, gera um identificador anônimo com hash e não exige banner de consentimento. O selo da App Store fica como "Dados de uso — não vinculados a você". Alternativa com controle total: PostHog hospedado por conta própria, mas exige servidor.
+TelemetryDeck fits better than Firebase or Mixpanel: it does not use an advertising identifier, it generates a hashed anonymous identifier and it does not need a consent banner. The App Store label stays as "Usage Data — Not Linked to You". An alternative with full control: self-hosted PostHog, but it needs a server.
 
-### Como fica no código
+### How it looks in code
 
-- **`UsageTracking`** (protocolo no `FeatureCore`) com `track(_ event: UsageEvent)`.
-- **`UsageEvent`:** `enum` fechado com parâmetros só categóricos, como origem, quantidade em faixas e nome do passo. Por ser fechado, não há como mandar um valor ou uma descrição por engano.
-- **Implementações:**
-  - `TelemetryDeckTracker` num target `CashlyTelemetry`, o único que importa o SDK;
-  - `NoopTracker` para testes, previews e para quem desligar.
-- **Envio a partir dos modelos**, no `@Environment(\.usage)`, nunca das views.
-- **Ajustes › Privacidade:** "Compartilhar uso anônimo" (ligado por padrão, explicado em uma frase), e ao desligar nada é enviado.
+- **`UsageTracking`** (a protocol in `FeatureCore`) with `track(_ event: UsageEvent)`.
+- **`UsageEvent`:** a closed `enum` with categorical parameters only, such as source, quantity in ranges and step name. Because it is closed, there is no way to send a value or a description by mistake.
+- **Implementations:**
+  - `TelemetryDeckTracker` in a `CashlyTelemetry` target, the only one that imports the SDK;
+  - `NoopTracker` for tests, previews and for anyone who turns it off.
+- **Sending from the models**, through `@Environment(\.usage)`, never from the views.
+- **Ajustes › Privacidade:** "Compartilhar uso anônimo" (on by default, explained in one sentence), and when it is turned off nothing is sent.
 
-### Eventos iniciais
+### Initial events
 
-| Evento | Parâmetros |
+| Event | Parameters |
 | --- | --- |
-| `onboarding_step` / `onboarding_done` | passo, categorias escolhidas (quantidade) |
-| `transaction_created` | origem: manual, planilha, Claude, Siri; parcelado: sim/não |
-| `import_finished` | origem; quantidade em faixa (1–10, 11–100, 100+); linhas com problema: sim/não |
-| `guide_opened` | qual guia |
+| `onboarding_step` / `onboarding_done` | step, categories chosen (count) |
+| `transaction_created` | source: manual, spreadsheet, Claude, Siri; installments: yes/no |
+| `import_finished` | source; quantity in a range (1–10, 11–100, 100+); rows with problems: yes/no |
+| `guide_opened` | which guide |
 | `budget_created`, `category_created` | — |
-| `analysis_viewed` | qual análise |
-| `paywall_viewed`, `trial_started`, `subscribed` | plano |
-| `mcp_enabled`, `mcp_tool_called` | ferramenta |
+| `analysis_viewed` | which analysis |
+| `paywall_viewed`, `trial_started`, `subscribed` | plan |
+| `mcp_enabled`, `mcp_tool_called` | tool |
 
-Funis prontos no painel: abertura → onboarding concluído → primeira transação → 7 dias ativo → teste grátis → assinatura.
+Funnels ready in the dashboard: open → onboarding completed → first transaction → active for 7 days → free trial → subscription.
 
 ## Feature flags
 
-### Como fica no código
+### How it looks in code
 
-- **`FeatureFlag`** (`enum` no `FeatureCore`) com o valor padrão de cada flag no próprio código: `mcpServer`, `foundationModels`, `socialProgress`, `spreadsheetImport`, `paywallVariant`.
-- **`FeatureFlags`** (`@Observable`) resolve cada flag nesta ordem:
-  1. ajuste manual de desenvolvimento (menu escondido nos Ajustes, só em Debug e TestFlight);
-  2. valor remoto;
-  3. padrão do código.
-- **Uso nas views:** `@Environment(FeatureFlags.self)` e `flags.isOn(.mcpServer)`. Os testes injetam um `FeatureFlags` com valores fixos.
+- **`FeatureFlag`** (an `enum` in `FeatureCore`) with each flag's default value in the code itself: `mcpServer`, `foundationModels`, `socialProgress`, `spreadsheetImport`, `paywallVariant`.
+- **`FeatureFlags`** (`@Observable`) resolves each flag in this order:
+  1. manual development override (a hidden menu in Settings, only in Debug and TestFlight);
+  2. remote value;
+  3. default in the code.
+- **Use in views:** `@Environment(FeatureFlags.self)` and `flags.isOn(.mcpServer)`. Tests inject a `FeatureFlags` with fixed values.
 
-### De onde vem o valor remoto, sem servidor
+### Where the remote value comes from, without a server
 
-**Recomendado: banco público do CloudKit.**
-- Um registro `Config` com as flags, lido sem login.
-- Já faz parte do container do app, é grátis e é editado no CloudKit Console.
-- O app lê ao abrir e guarda a última versão; sem rede, vale o último valor conhecido.
+**Recommended: the CloudKit public database.**
+- One `Config` record with the flags, read without sign-in.
+- It is already part of the app's container, it is free and it is edited in the CloudKit Console.
+- The app reads it on launch and keeps the last version; without a network, the last known value applies.
 
-**Lançamento gradual e testes A/B:**
-- Cada flag pode ter `rollout` (0–100%).
-- O app sorteia pelo hash de um identificador anônimo do aparelho, então a mesma pessoa cai sempre no mesmo grupo.
-- O grupo vai junto nos eventos (`paywallVariant: B`) para comparar no TelemetryDeck.
+**Gradual rollout and A/B tests:**
+- Each flag can have a `rollout` (0–100%).
+- The app draws a group from the hash of an anonymous device identifier, so the same person always lands in the same group.
+- The group goes along in the events (`paywallVariant: B`) to compare in TelemetryDeck.
 
-**Interruptor de emergência:** toda funcionalidade nova nasce atrás de uma flag. Se der problema, desliga no Console sem esperar revisão da App Store.
+**Emergency switch:** every new feature is born behind a flag. If something goes wrong, turn it off in the Console without waiting for App Store review.
 
-## Ordem sugerida
+## Suggested order
 
-1. `FeatureFlags` com padrões locais e menu de desenvolvimento. Pequeno, e já protege o MCP e as próximas features.
-2. `UsageTracking` + `NoopTracker` + catálogo de eventos (sem SDK ainda).
-3. Valor remoto pelo CloudKit público.
-4. TelemetryDeck, junto com a assinatura, quando os funis passarem a importar.
+1. `FeatureFlags` with local defaults and a development menu. Small, and it already protects the MCP and the next features.
+2. `UsageTracking` + `NoopTracker` + event catalog (no SDK yet).
+3. Remote value through public CloudKit.
+4. TelemetryDeck, together with the subscription, when the funnels start to matter.
