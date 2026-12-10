@@ -1,53 +1,53 @@
-# Moedas e cotação (15/10/2026)
+# Currencies and exchange rates (2026-10-15)
 
-Objetivo: deixar o Cashly lidar com mais de uma moeda sem perder a honestidade dos números. Toda conversão é **estimativa de apoio**: bancos aplicam taxas, spread e datas de fechamento próprias, então o valor da fatura pode ser diferente. Toda tela que mostra um valor convertido diz isso.
+Goal: let Cashly handle more than one currency without losing the honesty of the numbers. Every conversion is a **supporting estimate**: banks apply their own rates, spread and closing dates, so the statement amount may differ. Every screen that shows a converted amount says so.
 
-## Fonte das cotações
+## Rate sources
 
-| Ordem | Fonte | Uso |
+| Order | Source | Use |
 | --- | --- | --- |
-| 1 | `fawazahmed0/exchange-api` no jsDelivr (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{data}/v1/currencies/{base}.min.json`) | Principal. Grátis, sem chave, CDN (~0,3 s), cerca de 150 moedas, qualquer base, histórico desde 02/03/2024, inclusive fins de semana |
-| 2 | Espelho da mesma API no Cloudflare Pages (`{data}.currency-api.pages.dev`) | Quando o jsDelivr falha |
-| 3 | Frankfurter (`api.frankfurter.dev/v1/{data}?base=`) | Reserva. Taxas de referência do BCE desde 1999, cerca de 30 moedas, só dias úteis |
+| 1 | `fawazahmed0/exchange-api` on jsDelivr (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{data}/v1/currencies/{base}.min.json`) | Main. Free, no key, CDN (~0.3 s), about 150 currencies, any base, history since 2024-03-02, weekends included |
+| 2 | Mirror of the same API on Cloudflare Pages (`{data}.currency-api.pages.dev`) | When jsDelivr fails |
+| 3 | Frankfurter (`api.frankfurter.dev/v1/{data}?base=`) | Fallback. ECB reference rates since 1999, about 30 currencies, business days only |
 
-- Sem chave de API, então nada secreto vai no app.
-- O target `CashlyExchange` faz a rede e o cache; as features só conhecem o protocolo `ExchangeRateProviding` do domínio.
-- Uma consulta traz a tabela inteira de uma base numa data (`ExchangeTable`). A tabela de uma data passada nunca muda e fica em cache para sempre; a de hoje (`latest`) vale por uma hora.
-- As moedas oferecidas para pagamento são as que a API lista e o sistema reconhece como moeda ISO (sem metais e criptomoedas). Sem rede, a lista cai nas 10 moedas do app.
+- No API key, so nothing secret goes in the app.
+- The `CashlyExchange` target handles the network and the cache; the features only know the `ExchangeRateProviding` protocol of the domain.
+- One request brings the whole table of a base on a date (`ExchangeTable`). The table of a past date never changes and stays in the cache forever; today's (`latest`) is valid for one hour.
+- The currencies offered for payment are the ones the API lists and the system recognizes as an ISO currency (no metals or cryptocurrencies). Without a network, the list falls back to the app's 10 currencies.
 
-## 1. Troca da moeda do app
+## 1. Changing the app currency
 
-Cada registro guarda a moeda em que foi gravado (`currencyCode`). Quando a pessoa troca a moeda do app, o Cashly busca na hora as cotações de todas as moedas do app para a nova e guarda uma `CurrencyCorrection` (moeda de destino, data, taxas) nos ajustes.
+Each record keeps the currency it was saved in (`currencyCode`). When the person changes the app currency, Cashly fetches right away the rates from all the app's currencies to the new one and stores a `CurrencyCorrection` (target currency, date, rates) in the settings.
 
-- Ao ler, registros gravados em outra moeda aparecem convertidos pela correção, marcados como estimativa (`CurrencyEstimate` no `Transaction` e no `Budget`). Totais, orçamentos e gráficos usam o valor convertido.
-- **O valor convertido nunca é gravado.** No editor, valor, parcelas e participantes de um registro estimado ficam travados e a gravação devolve o valor e a moeda originais. Descrição, categoria, data, tags e status continuam editáveis.
-- Voltar para a moeda antiga gera uma correção nova, com as cotações daquele momento; os registros naquela moeda voltam a aparecer sem conversão.
-- Sem rede no momento da troca, a moeda muda sem correção (como antes: só o símbolo) e Ajustes › Moeda oferece buscar as cotações de novo.
+- On read, records saved in another currency appear converted by the correction, marked as an estimate (`CurrencyEstimate` on `Transaction` and on `Budget`). Totals, budgets and charts use the converted amount.
+- **The converted amount is never saved.** In the editor, the amount, installments and participants of an estimated record are locked, and saving returns the original amount and currency. Description, category, date, tags and status stay editable.
+- Going back to the old currency creates a new correction, with the rates of that moment; the records in that currency show again without conversion.
+- Without a network at the moment of the change, the currency changes without a correction (as before: only the symbol) and Ajustes › Moeda offers to fetch the rates again.
 
-## 2. Transação paga em outra moeda (Cashly Pro)
+## 2. Transaction paid in another currency (Cashly Pro)
 
-No editor, "Paga em" escolhe a moeda do pagamento. O campo de valor passa a ser o valor pago naquela moeda, e logo abaixo aparece o valor real na moeda do app.
+In the editor, "Paga em" chooses the payment currency. The amount field becomes the amount paid in that currency, and right below it appears the real amount in the app currency.
 
-- A cotação é a da **data da transação**, fixa: a pessoa não edita. Mudar a data ou a moeda busca a cotação de novo; mudar o valor só refaz a conta.
-- Gravado em `TransactionEntity`: `paidCurrencyCode`, `paidMinorUnits`, `exchangeRate` (texto decimal exato: 1 unidade paga = taxa na moeda do registro) e `exchangeRateDate`. O valor real vai no `amountMinorUnits` de sempre, então parcelas, participantes, orçamentos e relatórios não mudam.
-- Escolher uma moeda diferente da do app exige Cashly Pro; sem Pro abre o paywall.
-- A linha da transação mostra o valor pago em segundo plano (por exemplo "¥ 1.500").
+- The rate is the one from the **transaction date**, fixed: the person does not edit it. Changing the date or the currency fetches the rate again; changing the amount only redoes the calculation.
+- Saved in `TransactionEntity`: `paidCurrencyCode`, `paidMinorUnits`, `exchangeRate` (exact decimal text: 1 paid unit = rate in the record's currency) and `exchangeRateDate`. The real amount goes in the usual `amountMinorUnits`, so installments, participants, budgets and reports do not change.
+- Choosing a currency different from the app's requires Cashly Pro; without Pro it opens the paywall.
+- The transaction row shows the paid amount in the background (for example "¥ 1.500").
 
-## 3. Conversor rápido
+## 3. Quick converter
 
-Botão na toolbar do Início, rota `.converter`, target `FeatureConverter`. Valor, moeda de origem, moeda de destino, troca rápida e resultado com a taxa e a hora da cotação. Usa a cotação mais recente (`latest`), com o aviso de estimativa no rodapé.
+Button on the Início toolbar, route `.converter`, target `FeatureConverter`. Amount, source currency, target currency, quick swap and a result with the rate and the time of the quote. It uses the most recent rate (`latest`), with the estimate notice in the footer.
 
-## Banco e backup
+## Database and backup
 
-- Schema V6: os quatro campos opcionais em `TransactionEntity`. O V5 fica congelado em `CashlySchemaV5`. Migração leve, compatível com CloudKit.
-- Backup: `TransactionRecord` ganha `currency` e os dados do pagamento em outra moeda; `BudgetRecord` ganha `currency`. Todos opcionais, então backups antigos continuam abrindo com a moeda do arquivo.
+- Schema V6: the four optional fields in `TransactionEntity`. V5 stays frozen in `CashlySchemaV5`. Lightweight migration, CloudKit compatible.
+- Backup: `TransactionRecord` gains `currency` and the data of the payment in another currency; `BudgetRecord` gains `currency`. All optional, so old backups keep opening with the file's currency.
 
-## Etapas
+## Steps
 
-| Etapa | Entrega |
+| Step | Delivery |
 | --- | --- |
-| a | Domínio (`ExchangeTable`, `ExchangeRateProviding`, `TransactionExchange`, `CurrencyEstimate`, `CurrencyCorrection`, conversão de `Money`), `CashlyExchange` com cache, schema V6 e backup |
-| b | Correção ao trocar a moeda, leitura convertida e editores travados para registros estimados |
-| c | Transação paga em outra moeda no editor, com Pro |
-| d | Conversor rápido |
-| e | Teste no iPhone físico |
+| a | Domain (`ExchangeTable`, `ExchangeRateProviding`, `TransactionExchange`, `CurrencyEstimate`, `CurrencyCorrection`, `Money` conversion), `CashlyExchange` with cache, schema V6 and backup |
+| b | Correction when changing the currency, converted reading and locked editors for estimated records |
+| c | Transaction paid in another currency in the editor, with Pro |
+| d | Quick converter |
+| e | Test on the physical iPhone |

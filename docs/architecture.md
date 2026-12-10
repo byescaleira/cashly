@@ -1,10 +1,10 @@
-# Arquitetura
+# Architecture
 
-O Cashly é um app de finanças pessoais para iOS, macOS e visionOS 27, em Swift 6.2, SwiftUI, SwiftData e Observation. O app (`Cashly/Cashly`) só abre o banco e entrega a janela ao pacote `CashlyKit`, onde está todo o código.
+Cashly is a personal finance app for iOS, macOS and visionOS 27, in Swift 6.2, SwiftUI, SwiftData and Observation. The app (`Cashly/Cashly`) only opens the database and hands the window to the `CashlyKit` package, where all the code lives.
 
-As decisões que levaram a esta forma estão em [decisions.md](decisions.md); o que falta fazer está em [backlog.md](backlog.md).
+The decisions that led to this shape are in [decisions.md](decisions.md); what is left to do is in [backlog.md](backlog.md).
 
-## Camadas
+## Layers
 
 ```mermaid
 flowchart TD
@@ -18,131 +18,131 @@ flowchart TD
     Data --> Domain
 ```
 
-| Target | Responsabilidade | Depende de |
+| Target | Responsibility | Depends on |
 | --- | --- | --- |
-| `CashlyDomain` | Entidades (`Transaction`, `Budget`, `Category`…), valores (`Money` em centavos, `YearMonth`), regras puras (`BudgetUsage`, `BudgetHealth`, `TransactionAllocation`…), formato de backup (`CashlyBackup`), protocolos de repositório | nada |
-| `CashlyData` | `CashlyDatabase`, `CashlyStore` (`@ModelActor`), schemas V1 a V5 congelados e V6 atual (moeda paga e cotação da transação; ver [currency.md](currency.md)), repositórios por agregado, backup (`CashlyDatabase.backup`), `CashlyChangeHub`; `CashlyLibrary` (o `RepositoryProvider` do app, que junta o banco principal e o dos perfis compartilhados) e `SharingCoordinator` com os dois `CKSyncEngine` (ver [social.md](social.md)) | Domain |
-| `CashlyAnalyticsML` | Modelos que usam frameworks da Apple sobre o motor: `EmbeddingSpace` e `EmbeddingClassifier` (embeddings de frase do NaturalLanguage) e `CategoryModels`, que escolhe o classificador de categoria pela precisão nos dados da pessoa | Domain, Analytics |
-| `CashlyAnalyticsAI` | Foundation Models sobre o motor: `NarrationFact`, `NarrationPrompt`, `NarrationCheck` (validação sem números) e `SystemNarrator` (`SystemLanguageModel`, geração guiada) | Domain, Analytics |
-| `CashlyDesignSystem` | `Styles/` (extensions de `ShapeStyle`, paleta retrô em `Color+Retro`, `Color(hex:)`, `\.appTint`), `Modifiers/` (extensions de `View`, como `.amountLine()`), `Layout/` (`AdaptiveList`, `AdaptiveStack`, `AdaptiveRow`, `SurfaceContainer`) | nada |
-| `CashlyExchange` | `ExchangeRateService` (actor): cotações por data na `fawazahmed0/exchange-api` (jsDelivr e Cloudflare Pages) com reserva na Frankfurter, cache em disco (datas passadas para sempre, a de hoje por uma hora) e lista de moedas ISO; implementa `ExchangeRateProviding` do domínio | Domain |
-| `CashlyResource` | Prévias dos ícones do app, avatares ilustrados e animações Lottie embutidas | nada |
-| `FeatureCore` | Estado compartilhado (`SessionModel`, `FinanceModel`, `IntelligenceModel`, `EditorStatus`, `TransactionFilter`), navegação (`Route`, `AppSection`, `CashlyNavigation`, `\.open`, `\.close`), componentes usados por mais de uma feature (como `RetroColorPicker` e `ColorSection`, com as 26 cores nomeadas de `RetroColor`, `AppIcon`/`AppIconImage`, usados pelos Ajustes e pela loja, e a foto de perfil: `ProfileAvatar`, `ProfileSymbol` e `ProfileIllustration`, e o acesso a itens da loja: `PackAccess`, `PackAccessButton`), textos de exibição, `ProAccess` e `ShopAccess` (ambiente), `CashlyTips` (configuração do TipKit e eventos compartilhados; cada feature declara as suas `Tip`s), `IntentActions` e `CaptureActions` (lógica dos App Intents e da caixa de entrada de capturas), `CaptureNotifier` (notificação por captura, ações e contador do ícone) | Domain, Analytics, AnalyticsML, DesignSystem, Resource |
-| `Feature*` | Uma área do app: model, telas e seções | Domain, DesignSystem, FeatureCore |
-| `FeatureSettings` | Ajustes do app (`SettingsModel`, `DataModel`, `AppInfo`), um por processo e não por janela; a página Sobre lê os números da Jornada pelo `CashlyGame` | Domain, Game, FeatureCore |
-| `AppShell` | `CashlyWindow`, `MainScreen`, `SectionStack`, `RouteScreen`, inspector das rotas (`routeInspector`), `CashlyServices` (banco e perfil sem janela), App Intents e entidades (`Intents/`, incluindo `CaptureTransactionIntent` para a automação do Wallet), indexação no Spotlight, `NotificationResponder` (ações das notificações, inclusive as de captura) e `DeepLinks` (`cashly://`, com `captures/<id>`) | todas as features |
-| `CashlyMock` | `SampleData` e `SampleDatabase` em memória | Domain, Data |
-| `CashlyPreview` | Previews por feature sobre o `SampleDatabase` | AppShell, features, Mock |
-| `CashlyAudit` | Diagnóstico e validação automatizada (migração, integridade, volume) | Domain, Data, Mock |
-| `CashlyWidgetUI` | Views dos widgets (`CashlyWidgetView`, `WidgetSize`, `CashlyWidget`), usadas pela extensão e pelas prévias de Ajustes › Widgets | Domain, DesignSystem |
-| `CashlyWidgets` (app) | Extensão WidgetKit: lê o `WidgetSnapshot` da pasta `cashly/` no App Group `group.com.byescaleira` (`AppGroup` e `manifest.json` no domínio) e desenha com o `CashlyWidgetUI`; produto `CashlyWidgetKit` | Domain, DesignSystem, WidgetUI |
+| `CashlyDomain` | Entities (`Transaction`, `Budget`, `Category`…), values (`Money` in cents, `YearMonth`), pure rules (`BudgetUsage`, `BudgetHealth`, `TransactionAllocation`…), backup format (`CashlyBackup`), repository protocols | nothing |
+| `CashlyData` | `CashlyDatabase`, `CashlyStore` (`@ModelActor`), frozen schemas V1 to V5 and current V6 (currency paid and transaction exchange rate; see [currency.md](currency.md)), per-aggregate repositories, backup (`CashlyDatabase.backup`), `CashlyChangeHub`; `CashlyLibrary` (the app's `RepositoryProvider`, which joins the main database and the one for shared profiles) and `SharingCoordinator` with the two `CKSyncEngine`s (see [social.md](social.md)) | Domain |
+| `CashlyAnalyticsML` | Models that use Apple frameworks on top of the engine: `EmbeddingSpace` and `EmbeddingClassifier` (NaturalLanguage sentence embeddings) and `CategoryModels`, which picks the category classifier by accuracy on the person's data | Domain, Analytics |
+| `CashlyAnalyticsAI` | Foundation Models on top of the engine: `NarrationFact`, `NarrationPrompt`, `NarrationCheck` (validation without numbers) and `SystemNarrator` (`SystemLanguageModel`, guided generation) | Domain, Analytics |
+| `CashlyDesignSystem` | `Styles/` (`ShapeStyle` extensions, retro palette in `Color+Retro`, `Color(hex:)`, `\.appTint`), `Modifiers/` (`View` extensions, such as `.amountLine()`), `Layout/` (`AdaptiveList`, `AdaptiveStack`, `AdaptiveRow`, `SurfaceContainer`) | nothing |
+| `CashlyExchange` | `ExchangeRateService` (actor): rates by date from `fawazahmed0/exchange-api` (jsDelivr and Cloudflare Pages) with Frankfurter as a fallback, disk cache (past dates forever, today's for one hour) and a list of ISO currencies; implements the domain's `ExchangeRateProviding` | Domain |
+| `CashlyResource` | App icon previews, illustrated avatars and embedded Lottie animations | nothing |
+| `FeatureCore` | Shared state (`SessionModel`, `FinanceModel`, `IntelligenceModel`, `EditorStatus`, `TransactionFilter`), navigation (`Route`, `AppSection`, `CashlyNavigation`, `\.open`, `\.close`), components used by more than one feature (such as `RetroColorPicker` and `ColorSection`, with the 26 named colors of `RetroColor`, `AppIcon`/`AppIconImage`, used by Ajustes and by the shop, and the profile picture: `ProfileAvatar`, `ProfileSymbol` and `ProfileIllustration`, and access to shop items: `PackAccess`, `PackAccessButton`), display texts, `ProAccess` and `ShopAccess` (environment), `CashlyTips` (TipKit setup and shared events; each feature declares its own `Tip`s), `IntentActions` and `CaptureActions` (logic of the App Intents and of the capture inbox), `CaptureNotifier` (notification per capture, actions and icon badge count) | Domain, Analytics, AnalyticsML, DesignSystem, Resource |
+| `Feature*` | One area of the app: model, screens and sections | Domain, DesignSystem, FeatureCore |
+| `FeatureSettings` | App settings (`SettingsModel`, `DataModel`, `AppInfo`), one per process and not per window; the About page reads the Jornada numbers through `CashlyGame` | Domain, Game, FeatureCore |
+| `AppShell` | `CashlyWindow`, `MainScreen`, `SectionStack`, `RouteScreen`, route inspector (`routeInspector`), `CashlyServices` (database and profile without a window), App Intents and entities (`Intents/`, including `CaptureTransactionIntent` for the Wallet automation), Spotlight indexing, `NotificationResponder` (notification actions, including capture ones) and `DeepLinks` (`cashly://`, with `captures/<id>`) | all features |
+| `CashlyMock` | In-memory `SampleData` and `SampleDatabase` | Domain, Data |
+| `CashlyPreview` | Previews per feature on top of the `SampleDatabase` | AppShell, features, Mock |
+| `CashlyAudit` | Automated diagnosis and validation (migration, integrity, volume) | Domain, Data, Mock |
+| `CashlyWidgetUI` | Widget views (`CashlyWidgetView`, `WidgetSize`, `CashlyWidget`), used by the extension and by the Ajustes › Widgets previews | Domain, DesignSystem |
+| `CashlyWidgets` (app) | WidgetKit extension: reads the `WidgetSnapshot` from the `cashly/` folder in the App Group `group.com.byescaleira` (`AppGroup` and `manifest.json` in the domain) and draws with `CashlyWidgetUI`; product `CashlyWidgetKit` | Domain, DesignSystem, WidgetUI |
 
-Regras de dependência:
+Dependency rules:
 
-- Uma feature nunca importa outra. Quando duas precisam da mesma peça, ela vai para `FeatureCore`. A única exceção é `FeatureStore`, que é um serviço (StoreKit) importado por `FeatureJourney` (loja) e `FeatureSettings` (Cashly Pro).
-- Features não conhecem `CashlyData`: falam com repositórios do domínio por `Repositories`.
-- Só o `AppShell` conhece todas as features e monta as telas.
+- A feature never imports another. When two need the same piece, it goes to `FeatureCore`. The only exception is `FeatureStore`, which is a service (StoreKit) imported by `FeatureJourney` (shop) and `FeatureSettings` (Cashly Pro).
+- Features do not know `CashlyData`: they talk to domain repositories through `Repositories`.
+- Only `AppShell` knows all the features and assembles the screens.
 
 ## Features
 
-| Target | Conteúdo |
+| Target | Content |
 | --- | --- |
-| `FeatureDashboard` | `HomeScreen` com `DashboardModel` (resumo do período, pontuação, disponível, maiores gastos) e `ReportsModel` (planejado × gasto, gastos por tag, previsão e gráficos) |
-| `FeatureMCP` | `MCPModel` (servidor MCP local no Mac, token, conferência pendente) e `MCPSettingsSection` |
-| `FeatureGuides` | `GuideScreen`: tutoriais (`Guide`) e importação de planilha (`SpreadsheetImportModel`) |
-| `FeatureOnboarding` | `OnboardingModel` e `OnboardingScreen`: primeira abertura, perfil e categorias sugeridas |
-| `FeatureJourney` | `JourneyModel` e `JourneyScreen`: nível, sequência, missões, desafio, conquistas e a loja (`ShopScreen`, `ShopItemScreen`), sobre o motor `CashlyGame` e o `StoreModel` |
-| `FeatureStore` | `StoreModel` (StoreKit 2): produtos do catálogo `ShopItem`, compra, restauração, itens possuídos, `Entitlement` do Cashly Pro e crédito único de consumíveis como `GameEvent`; `PaywallScreen` com `SubscriptionStoreView` |
-| `FeatureTransactions` | Lista paginada com seleção (`TransactionListModel`) e editor (`TransactionEditorModel`), inclusive "Paga em" outra moeda com a cotação da data (Cashly Pro) |
-| `FeatureConverter` | `ConverterModel` e `ConverterScreen`: conversor rápido com a cotação mais recente, aberto pela toolbar do Início (rota `.converter`) |
-| `FeatureCategories` | Lista, detalhe e editor de categoria |
-| `FeatureBudgets` | Editor de orçamento e resolução de conflito |
-| `FeatureTags` | Editor de tag |
-| `FeatureUsers` | Editor de usuário, inclusive criar um perfil compartilhado |
-| `FeatureSharing` | Tela do perfil compartilhado (pessoas, convite, iCloud, sair) e as folhas de convite, entrada e confirmação, sobre o `SharingModel` do `FeatureCore` |
-| `FeatureSettings` | Aparência e ícone, moeda, notificações, iCloud (estado e última sincronização), dados (backup, planilha CSV, backup automático, importar, apagar tudo), ajuda, sobre e novidades |
+| `FeatureDashboard` | `HomeScreen` with `DashboardModel` (period summary, score, available, biggest expenses) and `ReportsModel` (planned × spent, spending by tag, forecast and charts) |
+| `FeatureMCP` | `MCPModel` (local MCP server on the Mac, token, pending check) and `MCPSettingsSection` |
+| `FeatureGuides` | `GuideScreen`: tutorials (`Guide`) and spreadsheet import (`SpreadsheetImportModel`) |
+| `FeatureOnboarding` | `OnboardingModel` and `OnboardingScreen`: first launch, profile and suggested categories |
+| `FeatureJourney` | `JourneyModel` and `JourneyScreen`: level, streak, missions, challenge, achievements and the shop (`ShopScreen`, `ShopItemScreen`), on top of the `CashlyGame` engine and the `StoreModel` |
+| `FeatureStore` | `StoreModel` (StoreKit 2): products from the `ShopItem` catalog, purchase, restore, owned items, the Cashly Pro `Entitlement` and one-time credit of consumables as `GameEvent`; `PaywallScreen` with `SubscriptionStoreView` |
+| `FeatureTransactions` | Paginated list with selection (`TransactionListModel`) and editor (`TransactionEditorModel`), including "Paga em" another currency with the rate of the date (Cashly Pro) |
+| `FeatureConverter` | `ConverterModel` and `ConverterScreen`: quick converter with the most recent rate, opened from the Início toolbar (route `.converter`) |
+| `FeatureCategories` | Category list, detail and editor |
+| `FeatureBudgets` | Budget editor and conflict resolution |
+| `FeatureTags` | Tag editor |
+| `FeatureUsers` | User editor, including creating a shared profile |
+| `FeatureSharing` | Shared profile screen (people, invite, iCloud, leave) and the invite, join and confirmation sheets, on top of `SharingModel` from `FeatureCore` |
+| `FeatureSettings` | Appearance and icon, currency, notifications, iCloud (state and last sync), data (backup, CSV spreadsheet, automatic backup, import, erase all), help, about and what's new |
 
-## Estado e fluxo de dados
+## State and data flow
 
-- **App.** `CashlyApp` cria um `SettingsModel` para o processo inteiro e o injeta com `.cashlySettings(_:)`, que também aplica o tema em todas as janelas. A preferência de iCloud é lida antes de abrir o banco e só vale na abertura seguinte. Quando o banco abre, o app entrega ao `SettingsModel` um `DataModel` com o `BackupRepository`, que não é preso a usuário: backup e "apagar tudo" valem para o banco inteiro.
-- **Janela.** `CashlyWindow` cria, por janela, `SessionModel` (usuário selecionado, filtro, repositórios do usuário), `FinanceModel` (resumo do período), `TransactionListModel`, `IntelligenceModel` e `CashlyNavigation`, e os injeta no ambiente. Duas janelas podem ter usuários diferentes.
-- **Escopo.** `SessionModel.repositories` entrega repositórios presos ao usuário da janela; o store recusa leitura e escrita de outro dono.
-- **Lembretes.** `NotificationsModel` (em `FeatureCore`, porque o `AppShell` agenda e os Ajustes mostram) fala com o sistema por `NotificationScheduling`. O `MainScreen` reagenda os vencimentos do usuário da janela sempre que a sessão recarrega; `PaymentSchedule` (domínio) escolhe as 50 parcelas pendentes mais próximas, às 9h do dia. A cada revisão dos dados o `MainScreen` também chama `reviewCaptures`, que registra de novo as categorias de notificação de captura com as categorias do perfil e atualiza o contador do ícone com as capturas pendentes.
-- **Perfis compartilhados.** O app recebe uma `CashlyLibrary`, não um banco: perfis pessoais vão para o banco principal (SwiftData + CloudKit privado) e os compartilhados para um segundo banco local sincronizado por `CKSyncEngine` (zonas `profile.<id>` com `CKShare`). `User.isShared` marca os compartilhados no diretório. Detalhes em [social.md](social.md).
-- **Mudanças.** O `CashlyChangeHub` avisa a sessão quando o banco muda (inclusive por CloudKit), e a sessão recarrega o que estiver na tela.
-- **Editores.** Cada rota de edição recebe um model novo por `ModelHost`, com `EditorStatus` para carregar, salvar e excluir com proteção contra respostas atrasadas. `.editorLifecycle` cuida de carregar, fechar ao salvar e mostrar erros.
-- **Dinheiro.** Valores são `Money` em centavos inteiros; `Double` só existe na borda da interface. A moeda exibida e gravada nos registros novos vem de `CurrencySetting.shared`, observável e segura entre threads; a formatação (`.appCurrency`, `Money.formatted`) lê dela, então as telas se atualizam quando ela muda.
-- **Moedas.** Cada registro guarda a moeda em que foi gravado. Ao trocar a moeda do app, o `SettingsModel` guarda uma `CurrencyCorrection` com as cotações daquele momento, e o `CashlyStore` mostra os registros de outras moedas convertidos (`CurrencyEstimate`), sem nunca gravar o valor convertido: `Transaction.stored` e `Budget.stored` devolvem o original na escrita. A cotação vem do ambiente (`\.exchangeRates`), injetado pelo `AppShell`. Detalhes em [currency.md](currency.md).
+- **App.** `CashlyApp` creates one `SettingsModel` for the whole process and injects it with `.cashlySettings(_:)`, which also applies the theme in every window. The iCloud preference is read before the database opens and only takes effect on the next launch. When the database opens, the app hands the `SettingsModel` a `DataModel` with the `BackupRepository`, which is not tied to a user: backup and "erase all" apply to the whole database.
+- **Window.** `CashlyWindow` creates, per window, `SessionModel` (selected user, filter, the user's repositories), `FinanceModel` (period summary), `TransactionListModel`, `IntelligenceModel` and `CashlyNavigation`, and injects them into the environment. Two windows can have different users.
+- **Scope.** `SessionModel.repositories` hands out repositories tied to the window's user; the store refuses reads and writes of another owner.
+- **Reminders.** `NotificationsModel` (in `FeatureCore`, because `AppShell` schedules and Ajustes shows) talks to the system through `NotificationScheduling`. `MainScreen` reschedules the window user's due dates whenever the session reloads; `PaymentSchedule` (domain) picks the 50 nearest pending installments, at 9 a.m. of the day. At every data revision `MainScreen` also calls `reviewCaptures`, which registers again the capture notification categories with the profile's categories and updates the icon badge with the pending captures.
+- **Shared profiles.** The app receives a `CashlyLibrary`, not a database: personal profiles go to the main database (SwiftData + private CloudKit) and shared ones to a second local database synced by `CKSyncEngine` (zones `profile.<id>` with `CKShare`). `User.isShared` marks the shared ones in the directory. Details in [social.md](social.md).
+- **Changes.** `CashlyChangeHub` notifies the session when the database changes (including through CloudKit), and the session reloads whatever is on screen.
+- **Editors.** Each edit route gets a new model through `ModelHost`, with `EditorStatus` to load, save and delete with protection against late responses. `.editorLifecycle` takes care of loading, closing on save and showing errors.
+- **Money.** Values are `Money` in whole cents; `Double` only exists at the edge of the interface. The currency displayed and stored in new records comes from `CurrencySetting.shared`, observable and thread-safe; formatting (`.appCurrency`, `Money.formatted`) reads from it, so the screens update when it changes.
+- **Currencies.** Each record keeps the currency it was stored in. When the app currency changes, `SettingsModel` keeps a `CurrencyCorrection` with the rates of that moment, and `CashlyStore` shows records in other currencies converted (`CurrencyEstimate`), without ever storing the converted value: `Transaction.stored` and `Budget.stored` return the original on write. The rate comes from the environment (`\.exchangeRates`), injected by `AppShell`. Details in [currency.md](currency.md).
 
-## Navegação
+## Navigation
 
-- `TabView` em `sidebarAdaptable` com uma `NavigationStack` por aba (`SectionStack`): Início, Transações, Planejamento, Ajustes e Jornada (papel proeminente, em bolha separada no fim da barra; some quando a pessoa esconde a Jornada nos Ajustes ou a flag `journey` está desligada). O app abre no Início.
-- Telas pedem navegação por `@Environment(\.open)` com uma `Route`; o `AppShell` decide como apresentar pela largura da janela inteira (`CashlyNavigation.fit(width:)`): se ela comporta a coluna central mais o inspector na largura ideal (`.readableColumn` + `.inspectorIdeal`, 960 pt), a rota abre ao lado num `.inspector` (iPhone, iPad e Mac; `sheet` no visionOS); abaixo disso, por push na pilha da aba. Um inspector aberto fica onde está quando a janela muda de tamanho; em largura compacta o SwiftUI o mostra como folha.
-- `@Environment(\.close)` fecha a rota no contexto certo (inspector, pilha do inspector ou pilha da aba).
-- Ajustes são uma aba em todas as plataformas; no Mac também abrem na janela de Ajustes do sistema (cena `Settings`, ⌘,). O menu do avatar só troca, edita e adiciona usuários.
-- Ícones alternativos são pastas `.icon` em `Cashly/Cashly` (`CashlyIcon` + nome do `case` com inicial maiúscula, como `CashlyIconCandyCane`), incluídas por `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`. São 10 coleções com exatamente 4 ícones cada (Cores, Moda, Países, Esportes, Anos 80, Verão, Carnaval, Festa Junina, Halloween, Natal), regra coberta pelo `AppIconTests`. Para um novo, crie a pasta, acrescente o `case` em `AppIcon` (`FeatureCore/Icons`) e rode `scripts/icons.sh` para exportar a prévia.
-- Os links de ajuda e sobre vêm das chaves `CashlyAppStoreID`, `CashlySupportEmail`, `CashlyHelpURL`, `CashlyPrivacyURL`, `CashlyTermsURL` e `CashlyWebsiteURL` do `Info.plist`; a linha some enquanto a chave estiver vazia.
+- `TabView` in `sidebarAdaptable` with one `NavigationStack` per tab (`SectionStack`): Início, Transações, Planejamento, Ajustes and Jornada (prominent role, in a separate bubble at the end of the bar; it disappears when the person hides Jornada in Ajustes or the `journey` flag is off). The app opens on Início.
+- Screens request navigation through `@Environment(\.open)` with a `Route`; `AppShell` decides how to present by the width of the whole window (`CashlyNavigation.fit(width:)`): if it fits the central column plus the inspector at the ideal width (`.readableColumn` + `.inspectorIdeal`, 960 pt), the route opens beside it in an `.inspector` (iPhone, iPad and Mac; `sheet` on visionOS); below that, by push on the tab's stack. An open inspector stays where it is when the window changes size; at compact width SwiftUI shows it as a sheet.
+- `@Environment(\.close)` closes the route in the right context (inspector, inspector stack or tab stack).
+- Ajustes is a tab on every platform; on the Mac it also opens in the system Settings window (`Settings` scene, ⌘,). The avatar menu only switches, edits and adds users.
+- Alternate icons are `.icon` folders in `Cashly/Cashly` (`CashlyIcon` + the `case` name with a capital initial, such as `CashlyIconCandyCane`), included by `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`. There are 10 collections with exactly 4 icons each (Cores, Moda, Países, Esportes, Anos 80, Verão, Carnaval, Festa Junina, Halloween, Natal), a rule covered by `AppIconTests`. For a new one, create the folder, add the `case` to `AppIcon` (`FeatureCore/Icons`) and run `scripts/icons.sh` to export the preview.
+- The help and about links come from the `CashlyAppStoreID`, `CashlySupportEmail`, `CashlyHelpURL`, `CashlyPrivacyURL`, `CashlyTermsURL` and `CashlyWebsiteURL` keys of `Info.plist`; the row disappears while the key is empty.
 
 ## Views
 
-- Todo model chega por `@Environment(Tipo.self)`. Para editar, `@Bindable var model = model` dentro do `body`. Views não recebem model por `init` nem guardam model em `@State`.
-- Dados, contas e ações ficam no model. A view só lê estado e chama métodos.
-- A tela só monta seções; cada seção é uma `struct` própria no mesmo target.
-- Visual nativo: `List`/`Form` do sistema, Liquid Glass só em controles, `Color.primary`/`Color.secondary` para texto (em cabeçalho de lista, `.primary` hierárquico fica cinza).
-- **Texto grande.** Toda tela precisa funcionar do tamanho padrão aos tamanhos de acessibilidade:
-  - pares curtos lado a lado (valor e porcentagem, título e seletor) usam `AdaptiveStack`, um `ViewThatFits` que empilha quando a linha não cabe;
-  - linhas de lista com texto livre (transação, categoria, participante) usam `AdaptiveRow`, que empilha nos tamanhos de acessibilidade;
-  - valores monetários usam `.amountLine()`: uma linha, reduzindo a fonte em vez de quebrar o número;
-  - seletores usam `Picker` nativo, que já se ajusta; gráficos têm altura em `@ScaledMetric`.
-- Telas de painel, o Histórico e a Busca usam `AdaptiveList`: com largura para uma coluna é a `List` nativa (com seleção opcional); com mais, as mesmas `Section` se distribuem em colunas de no mínimo 320 pt. Formulários usam `readableWidth()`, uma coluna central de até 560 pt. Nenhuma tela estica.
-- **Idiomas:** inglês é o idioma de desenvolvimento. Há traduções para português (Brasil), espanhol, alemão, francês, italiano, japonês, coreano, chinês simplificado e russo, num catálogo único (`Cashly/Cashly/Localizable.xcstrings`, mais `InfoPlist.xcstrings`). As features não têm catálogo próprio.
-  - **Telas:** usam chaves em inglês (`Text("Save")`), resolvidas pelo `\.locale` do ambiente.
-  - **Modelos e domínio:** usam `String(appLocalized:)`, que lê o idioma escolhido no `LanguageSetting`.
-  - **Formatação:** valores formatados como `String` usam `.locale(.app)`.
-  - **Contagens:** usam uma chave só com variações de plural no catálogo, nunca `count == 1 ? … : …`.
-  - **Troca de idioma:** Ajustes › Idioma muda na hora (o `MainScreen` recria as abas pelo `locale`) e grava `AppleLanguages` para os textos do sistema na próxima abertura.
-  - **Sincronização:** `scripts/strings.sh` sincroniza o catálogo com as strings extraídas de todos os módulos.
+- Every model arrives through `@Environment(Tipo.self)`. To edit, `@Bindable var model = model` inside the `body`. Views do not receive a model through `init` nor keep a model in `@State`.
+- Data, calculations and actions live in the model. The view only reads state and calls methods.
+- The screen only assembles sections; each section is its own `struct` in the same target.
+- Native look: the system `List`/`Form`, Liquid Glass only on controls, `Color.primary`/`Color.secondary` for text (in a list header, hierarchical `.primary` turns gray).
+- **Large text.** Every screen must work from the default size to the accessibility sizes:
+  - short pairs side by side (value and percentage, title and picker) use `AdaptiveStack`, a `ViewThatFits` that stacks when the line does not fit;
+  - list rows with free text (transaction, category, participant) use `AdaptiveRow`, which stacks at accessibility sizes;
+  - money values use `.amountLine()`: one line, shrinking the font instead of breaking the number;
+  - pickers use the native `Picker`, which already adjusts; charts have their height in `@ScaledMetric`.
+- Dashboard screens, the History and the Search use `AdaptiveList`: with width for one column it is the native `List` (with optional selection); with more, the same `Section`s are spread over columns of at least 320 pt. Forms use `readableWidth()`, a central column of up to 560 pt. No screen stretches.
+- **Languages:** English is the development language. There are translations for Portuguese (Brazil), Spanish, German, French, Italian, Japanese, Korean, Simplified Chinese and Russian, in a single catalog (`Cashly/Cashly/Localizable.xcstrings`, plus `InfoPlist.xcstrings`). The features have no catalog of their own.
+  - **Screens:** use English keys (`Text("Save")`), resolved by the environment's `\.locale`.
+  - **Models and domain:** use `String(appLocalized:)`, which reads the language chosen in `LanguageSetting`.
+  - **Formatting:** values formatted as `String` use `.locale(.app)`.
+  - **Counts:** use a single key with plural variations in the catalog, never `count == 1 ? … : …`.
+  - **Language switch:** Ajustes › Idioma changes right away (`MainScreen` recreates the tabs by `locale`) and writes `AppleLanguages` for the system texts on the next launch.
+  - **Sync:** `scripts/strings.sh` syncs the catalog with the strings extracted from all modules.
 
-## Receita: adicionar uma feature
+## Recipe: adding a feature
 
-Exemplo: "Metas".
+Example: "Metas".
 
-1. **Domain:** `Entities/Goal.swift`, `Repositories/GoalRepository.swift` e, se houver cálculo, `Rules/GoalProgress.swift` com teste.
-2. **Data:** `@Model GoalEntity` num novo schema versionado, mapeamento no `CashlyStore`, `SwiftDataGoalRepository` e o repositório em `Repositories`.
-3. **Feature:** target `FeatureGoals` com `GoalDraft`, `GoalEditorModel` (`EditorStatus`, `canSave`, `canRemove`, `load`, `save`, `remove`), `GoalEditorScreen` curta (seções, `EditorActions`, `.editorLifecycle`); os textos novos, em inglês, entram no catálogo único com as traduções.
-4. **Rotas:** `case` em `Route` e o mapeamento em `AppShell/RouteScreen` com `ModelHost`; se for aba, um `case` em `AppSection`.
-5. **Testes:** regra no `CashlyDomainTests`, repositório no `CashlyDataTests` e model no target `FeatureGoalsTests`, sobre `CashlyDatabase.open(inMemory: true)`. Acrescentar o target ao scheme `CashlyKitTests`.
-6. **Preview:** um arquivo em `CashlyPreview`.
+1. **Domain:** `Entities/Goal.swift`, `Repositories/GoalRepository.swift` and, if there is a calculation, `Rules/GoalProgress.swift` with a test.
+2. **Data:** `@Model GoalEntity` in a new versioned schema, mapping in `CashlyStore`, `SwiftDataGoalRepository` and the repository in `Repositories`.
+3. **Feature:** target `FeatureGoals` with `GoalDraft`, `GoalEditorModel` (`EditorStatus`, `canSave`, `canRemove`, `load`, `save`, `remove`), a short `GoalEditorScreen` (sections, `EditorActions`, `.editorLifecycle`); the new texts, in English, go into the single catalog with the translations.
+4. **Routes:** a `case` in `Route` and the mapping in `AppShell/RouteScreen` with `ModelHost`; if it is a tab, a `case` in `AppSection`.
+5. **Tests:** rule in `CashlyDomainTests`, repository in `CashlyDataTests` and model in the `FeatureGoalsTests` target, on `CashlyDatabase.open(inMemory: true)`. Add the target to the `CashlyKitTests` scheme.
+6. **Preview:** one file in `CashlyPreview`.
 
-## Regras de código
+## Code rules
 
-- Sem comentários em Swift, inclusive cabeçalhos; a única exceção é `// swift-tools-version`. O lint bloqueia.
-- O mais simples que resolva: sem abstração antecipada nem protocolo para tipo com uma única implementação fora de fronteira de módulo.
-- Um tipo principal por arquivo, com o nome do arquivo; arquivos até 400 linhas, corpos de tipo até 250, funções até 7 parâmetros.
-- Sem extensions públicas em tipos da biblioteca padrão.
+- No comments in Swift, headers included; the only exception is `// swift-tools-version`. The lint blocks it.
+- The simplest thing that works: no early abstraction and no protocol for a type with a single implementation outside a module boundary.
+- One main type per file, named after the file; files up to 400 lines, type bodies up to 250, functions up to 7 parameters.
+- No public extensions on standard library types.
 
-## Ferramentas
+## Tools
 
-| Script | O que faz |
+| Script | What it does |
 | --- | --- |
-| `scripts/format.sh` | Formata com o `swift-format` do Xcode (`--check` só verifica) |
-| `scripts/lint.sh` | Verifica formatação e roda o SwiftLint 0.65.1 em modo estrito, instalado em `.tools` com checksum |
-| `scripts/build.sh Debug\|Release` | Compila o app para iOS, macOS e visionOS |
-| `scripts/test.sh` | Roda o scheme compartilhado `CashlyKitTests` no simulador do iPhone 17 com iOS 27 |
-| `scripts/audit.sh` | Compila o `CashlyAudit` e roda `check`: migração de um banco V1, seed de preview e benchmark de 1.000 registros com 27 verificações |
-| `scripts/strings.sh` | Sincroniza o catálogo único com as strings extraídas pelo compilador em todos os módulos |
+| `scripts/format.sh` | Formats with Xcode's `swift-format` (`--check` only verifies) |
+| `scripts/lint.sh` | Checks formatting and runs SwiftLint 0.65.1 in strict mode, installed in `.tools` with a checksum |
+| `scripts/build.sh Debug\|Release` | Builds the app for iOS, macOS and visionOS |
+| `scripts/test.sh` | Runs the shared `CashlyKitTests` scheme on the iPhone 17 simulator with iOS 27 |
+| `scripts/audit.sh` | Builds `CashlyAudit` and runs `check`: migration of a V1 database, preview seed and a benchmark of 1,000 records with 27 checks |
+| `scripts/strings.sh` | Syncs the single catalog with the strings extracted by the compiler in all modules |
 
-Os testes rodam só no simulador: o `FeatureCore` usa APIs do SwiftUI 27 que o macOS do host pode não ter. O `CashlyAudit` não depende de SwiftUI e roda no Mac.
+Tests run only on the simulator: `FeatureCore` uses SwiftUI 27 APIs that the host's macOS may not have. `CashlyAudit` does not depend on SwiftUI and runs on the Mac.
 
-O SwiftLint usa só regras de segurança, tamanho e a regra própria `no_comments`; a formatação fica com o `swift-format`. Para atualizar o SwiftLint, troque versão e checksum juntos em `scripts/install-swiftlint.sh`.
+SwiftLint uses only safety and size rules and the custom `no_comments` rule; formatting stays with `swift-format`. To update SwiftLint, change version and checksum together in `scripts/install-swiftlint.sh`.
 
-## Integração contínua
+## Continuous integration
 
-O CI é o Xcode Cloud. Os workflows (gatilhos, ações e destinos) ficam no App Store Connect; o repositório guarda apenas:
+CI is Xcode Cloud. The workflows (triggers, actions and destinations) live in App Store Connect; the repository keeps only:
 
-- `ci_scripts/ci_pre_xcodebuild.sh`: na etapa `build-for-testing` de uma ação de teste, roda `scripts/lint.sh` e `scripts/audit.sh` antes da compilação.
-- `Cashly.xcworkspace/xcshareddata/xcschemes/CashlyKitTests.xcscheme`: o scheme que a ação de teste usa.
-- `Cashly/Cashly.xcodeproj/xcshareddata/xcschemes/CashlyUITests.xcscheme`: os testes de interface do alvo `CashlyUITests` (pasta `Cashly/CashlyUITests`), que abrem o app, passam pelo onboarding e pelo paywall, abrem uma rota, giram o iPad e anexam a tela inteira e as medidas das colunas ao resultado.
-- `Cashly/Cashly.xcodeproj/xcshareddata/xcschemes/CashlyStoreTests.xcscheme` e `Cashly/StoreKit.xctestplan`: os testes de compras do alvo `CashlyStoreTests` (pasta `Cashly/CashlyStoreTests`), hospedados no app e rodando sobre o `SKTestSession` com o `Cashly.storekit` (ver [validation.md](validation.md#compras-storekit)).
+- `ci_scripts/ci_pre_xcodebuild.sh`: in the `build-for-testing` step of a test action, runs `scripts/lint.sh` and `scripts/audit.sh` before the build.
+- `Cashly.xcworkspace/xcshareddata/xcschemes/CashlyKitTests.xcscheme`: the scheme the test action uses.
+- `Cashly/Cashly.xcodeproj/xcshareddata/xcschemes/CashlyUITests.xcscheme`: the interface tests of the `CashlyUITests` target (folder `Cashly/CashlyUITests`), which open the app, go through onboarding and the paywall, open a route, rotate the iPad and attach the full screen and the column measurements to the result.
+- `Cashly/Cashly.xcodeproj/xcshareddata/xcschemes/CashlyStoreTests.xcscheme` and `Cashly/StoreKit.xctestplan`: the purchase tests of the `CashlyStoreTests` target (folder `Cashly/CashlyStoreTests`), hosted in the app and running on `SKTestSession` with `Cashly.storekit` (see [validation.md](validation.md#purchases-storekit)).
 
-Workflow recomendado: ação **Test** com o scheme `CashlyKitTests` no iPhone 17 (iOS 27) e ação **Build** do scheme `Production` para iOS, macOS e visionOS, disparadas em pull requests e na branch principal. Para o layout em telas grandes, uma segunda ação **Test** com o scheme `CashlyUITests` nos destinos que o Mac de trabalho não roda: iPad Pro 11" e 13", o iPhone dobrável, o Mac e o Apple Vision Pro. As capturas ficam nos anexos do resultado de cada destino.
+Recommended workflow: a **Test** action with the `CashlyKitTests` scheme on the iPhone 17 (iOS 27) and a **Build** action of the `Production` scheme for iOS, macOS and visionOS, triggered on pull requests and on the main branch. For the layout on large screens, a second **Test** action with the `CashlyUITests` scheme on the destinations the working Mac does not run: iPad Pro 11" and 13", the foldable iPhone, the Mac and the Apple Vision Pro. The captures are in the result attachments of each destination.

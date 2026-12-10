@@ -1,170 +1,170 @@
-# Cashly Pro freemium (15/10/2026)
+# Cashly Pro freemium (2026-10-15)
 
-Substitui o modelo "teste grátis e depois modo leitura" (decisões de 09/10 e 12/10/2026). O Cashly passa a ser **freemium**: registrar e editar é grátis para sempre e o Pro vende análise, inteligência, segurança dos dados, o Claude Code e itens exclusivos.
+Replaces the "free trial and then read mode" model (decisions of 2026-10-09 and 2026-10-12). Cashly becomes **freemium**: logging and editing are free forever and Pro sells analysis, intelligence, data safety, Claude Code and exclusive items.
 
-## O que é grátis e o que é Pro
+## What is free and what is Pro
 
-| Grátis para sempre | Cashly Pro |
+| Free forever | Cashly Pro |
 | --- | --- |
-| Registrar, editar e excluir transações, categorias, orçamentos, tags e perfis | **Análises do motor** na aba Início: Projeção do mês, Histórico e Incomuns, Futuro, Variação, Tags e Pontuação (e o `run_analysis` do MCP) |
-| Resolver conflito de orçamento, converter capturas, Siri, Atalhos, widgets e controles | **Inteligência**: sugestões (botões de raio), tela Inteligência e o que vier (LLM no aparelho) |
-| Jornada completa: sequência, desafios, XP, conquistas e loja | **Backup automático**, pasta no iCloud Drive, restaurar backup e importar planilha |
-| Aba Início básica: Disponível, Maiores gastos e Resumo do mês | **Claude Code (MCP)**: ligar o servidor e todas as ferramentas |
-| Exportar JSON e CSV, apagar tudo, sincronizar pelo iCloud | **Exclusivos** (fase 4): coleção de ícones Ouro e seção de avatares Ouro |
-| Itens comprados na loja | Conquistas de tempo de Pro (as demais são iguais para todos) |
+| Log, edit and delete transactions, categories, budgets, tags and profiles | **Engine analyses** on the Home tab: Month Projection, History and Unusual, Future, Variation, Tags and Score (and the MCP's `run_analysis`) |
+| Resolve a budget conflict, convert captures, Siri, Shortcuts, widgets and controls | **Intelligence**: suggestions (lightning buttons), the Intelligence screen and whatever comes next (on-device LLM) |
+| Complete Journey: streak, challenges, XP, achievements and store | **Automatic backup**, folder in iCloud Drive, restore backup and import spreadsheet |
+| Basic Home tab: Available, Biggest expenses and Month summary | **Claude Code (MCP)**: turn on the server and all the tools |
+| Export JSON and CSV, erase everything, sync through iCloud | **Exclusives** (phase 4): the Gold icon collection and the Gold avatar section |
+| Items bought in the store | Pro-time achievements (the others are the same for everyone) |
 
-- **Os dados nunca ficam presos.** Exportar continua livre (diretriz da Apple e regra do projeto).
-- **Planos iguais:** `cashly.pro.monthly` R$ 14,90 e `cashly.pro.yearly` R$ 99,90, os dois com 7 dias grátis.
-- **Jornada igual para todos.** Some a "Jornada pausada"; o Pro só acrescenta as conquistas de tempo de assinatura.
+- **Data is never locked in.** Exporting stays free (Apple guideline and a project rule).
+- **Same plans:** `cashly.pro.monthly` R$ 14.90 and `cashly.pro.yearly` R$ 99.90, both with 7 days free.
+- **Journey the same for everyone.** The "Jornada pausada" state goes away; Pro only adds the subscription-time achievements.
 
-## Portão
+## Gate
 
-- `ProPitch` (`FeatureCore`): um caso por componente bloqueado (projeção, outros meses, fora do comum, próximos meses, planejado × gasto, tags, pontuação, inteligência, backup, importar, Claude Code), com seção, título, frase de incentivo, símbolo e cor.
-- `ProAccess` (`\.pro`): `isPro` (teste, assinatura ativa ou flag `pro` desligada), `present()` e `perform(_:)` só para ações de recursos Pro. Saem `canWrite`, `Route.requiresPro`, o portão de rotas da `MainScreen`, o de deep links, notificações e App Intents, e o `PausedSection`.
-- Fora da janela, `CashlyServices.isPro()` substitui `canWrite()` e vale para o backup automático na abertura e para o MCP.
-- **Ao perder o Pro:** o backup automático para (os arquivos ficam, exportar segue livre), o servidor MCP desliga, ícone e foto exclusivos em uso voltam ao padrão (ícone Cores; iniciais na cor sugerida), e o que foi comprado na loja continua.
+- `ProPitch` (`FeatureCore`): one case per locked component (projection, other months, unusual, next months, planned × spent, tags, score, intelligence, backup, import, Claude Code), with a section, title, incentive sentence, symbol and color.
+- `ProAccess` (`\.pro`): `isPro` (trial, active subscription or the `pro` flag turned off), `present()` and `perform(_:)` only for actions of Pro features. Out go `canWrite`, `Route.requiresPro`, the route gate in `MainScreen`, the one for deep links, notifications and App Intents, and the `PausedSection`.
+- Outside the window, `CashlyServices.isPro()` replaces `canWrite()` and applies to the automatic backup on opening and to the MCP.
+- **On losing Pro:** the automatic backup stops (the files stay, exporting stays free), the MCP server turns off, the exclusive icon and photo in use go back to the default (Colors icon; initials in the suggested color), and what was bought in the store stays.
 
-## Card do Cashly Pro por tela (`ProShowcaseSection`)
+## Cashly Pro card per screen (`ProShowcaseSection`)
 
-Desde 15/10/2026 (pedido do usuário), o convite é **por tela, não por seção**. Sem Pro, as seções Pro somem (`ProOnly { … }`), sem prévia desfocada, e cada tela que tinha recursos Pro ganha **um** card "Cashly Pro" (`ProShowcaseSection(.home | .data | .intelligence | .claudeCode)`, no `FeatureCore`):
+Since 2026-10-15 (the user's request), the invitation is **per screen, not per section**. Without Pro, the Pro sections disappear (`ProOnly { … }`), with no blurred preview, and each screen that had Pro features gets **one** "Cashly Pro" card (`ProShowcaseSection(.home | .data | .intelligence | .claudeCode)`, in `FeatureCore`):
 
-- herói: coroa (`SymbolBadge` preenchido, mostarda, `.badgeXL`, `bounce` ao aparecer), título da tela em `.titleMedium` e uma frase descritiva que começa pelo que continua grátis ("Registrar continua grátis…", "Exportar continua grátis…");
-- uma linha por recurso da tela (`ProPitch`): selo mostarda, título e frase do que ele entrega;
-- o botão principal "Conhecer o Cashly Pro", que abre o paywall.
+- hero: a crown (filled `SymbolBadge`, mustard, `.badgeXL`, `bounce` on appearing), the screen title in `.titleMedium` and a descriptive sentence that starts with what stays free ("Registrar continua grátis…", "Exportar continua grátis…");
+- one row per feature of the screen (`ProPitch`): a mustard badge, the title and a sentence about what it delivers;
+- the main button "Conhecer o Cashly Pro", which opens the paywall.
 
-| Tela | Onde entra o card | Recursos listados |
+| Screen | Where the card goes | Features listed |
 | --- | --- | --- |
-| Início | logo depois de "Disponível" | nota do mês, projeção, comparação com outros meses, fora do comum, próximos meses, planejado × gasto, tags |
-| Ajustes › Dados e Backup | depois de Exportar | backups automáticos (aparelho e iCloud Drive), importar backup e planilha |
-| Ajustes › Inteligência | a tela inteira | orçamento inteligente, categorização automática, previsão por tag, aprende só no aparelho |
-| Ajustes › Claude Code | a tela inteira | perguntas sobre o dinheiro, análises, importar extratos numa conversa, aprovação de cada conexão |
+| Home | right after "Disponível" | month grade, projection, comparison with other months, unusual, next months, planned × spent, tags |
+| Settings › Data and Backup | after Export | automatic backups (device and iCloud Drive), import backup and spreadsheet |
+| Settings › Intelligence | the whole screen | smart budget, automatic categorization, forecast by tag, learns only on the device |
+| Settings › Claude Code | the whole screen | questions about the money, analyses, import statements in a conversation, approval of each connection |
 
-Com Pro, o card some e as seções voltam.
+With Pro, the card disappears and the sections come back.
 
 ## Paywall
 
-- A tabela Grátis × Pro passa a mostrar o modelo novo: registrar e editar ✓/✓, Jornada ✓/✓, Widgets, Siri e exportação ✓/✓, Análises e previsões —/✓, Inteligência —/✓, Backups automáticos e importação "Só exportar"/✓, Claude Code —/✓. A linha "Ícones e avatares exclusivos" só entra com a fase 4, quando eles existirem.
-- O herói diz o que o Pro soma: "Análises, inteligência e backups além de tudo o que é grátis".
-- **Oferta automática:** depois do onboarding e, sem Pro, no máximo uma vez a cada 7 dias na abertura. O resto vem do contexto (cards por tela, cadeados, loja, Ajustes).
+- The Free × Pro table now shows the new model: log and edit ✓/✓, Journey ✓/✓, Widgets, Siri and export ✓/✓, Analyses and forecasts —/✓, Intelligence —/✓, Automatic backups and import "Só exportar"/✓, Claude Code —/✓. The "Exclusive icons and avatars" row only comes in with phase 4, when they exist.
+- The hero says what Pro adds: "Análises, inteligência e backups além de tudo o que é grátis".
+- **Automatic offer:** after onboarding and, without Pro, at most once every 7 days on opening. The rest comes from context (per-screen cards, locks, store, Settings).
 
-## Conquistas de tempo de Pro
+## Pro-time achievements
 
-- Grupo novo **Cashly Pro** com quatro conquistas: 1 mês (bronze), 6 meses (prata), 1 ano (ouro) e 2 anos (ouro). O tempo é acumulado (teste e assinatura contam; os intervalos são unidos, então um plano trocado não conta em dobro).
-- Fonte: `StoreClient.history()` lê `Transaction.all` dos planos; o `StoreModel` calcula os meses cobertos e grava um `GameEvent` `.proMonth` por mês completo no perfil atual, com chave única `pro-month-<n>`. A conquista conta esses eventos, como os créditos da loja.
-- Sem XP (nível não se compra) e fora das "próximas conquistas"; a ação "Conhecer o Cashly Pro" na folha só aparece para quem não é Pro.
+- A new **Cashly Pro** group with four achievements: 1 month (bronze), 6 months (silver), 1 year (gold) and 2 years (gold). The time is accumulated (trial and subscription count; the intervals are merged, so a switched plan does not count twice).
+- Source: `StoreClient.history()` reads `Transaction.all` of the plans; `StoreModel` calculates the covered months and writes one `GameEvent` `.proMonth` per full month on the current profile, with the unique key `pro-month-<n>`. The achievement counts these events, like the store credits.
+- No XP (level cannot be bought) and outside the "next achievements"; the "Conhecer o Cashly Pro" action in the sheet only appears for those who are not Pro.
 
-## Exclusivos
+## Exclusives
 
-- **Ícones Ouro:** coleção nova `gold` em `AppIcon` (4 ícones `CashlyIconGold*`), sem `ShopItem`; acesso por `PackAccess.pro`, que mostra o chip "Pro" e abre o paywall.
-- **Avatares Ouro:** seção nova `gold` em `ProfileIllustration`, 20 bichos dourados do ipaslogo.com escolhidos pela aparência (filhote de leão, raposa, golden retriever, hamster, tigre, shiba, girafa, esquilo, pintinho, lulu, golem âmbar, corgi, patinho, abelha, urso-malaio, feneco, camelo, peixe amarelo, urso-mel e labrador), lista fixa em `design/avatars/select_gold.py`, mesmo acesso `PackAccess.pro`.
-- Aparecem na loja? Não como item: o cartão do Pro na loja cita os exclusivos.
+- **Gold icons:** a new `gold` collection in `AppIcon` (4 `CashlyIconGold*` icons), no `ShopItem`; access through `PackAccess.pro`, which shows the "Pro" chip and opens the paywall.
+- **Gold avatars:** a new `gold` section in `ProfileIllustration`, 20 golden animals from ipaslogo.com chosen by appearance (lion cub, fox, golden retriever, hamster, tiger, shiba, giraffe, squirrel, chick, Pomeranian, amber golem, corgi, duckling, bee, sun bear, fennec, camel, yellow fish, honey bear and Labrador), fixed list in `design/avatars/select_gold.py`, same access `PackAccess.pro`.
+- Do they appear in the store? Not as an item: the Pro card in the store mentions the exclusives.
 
-## Folha de conquista
+## Achievement sheet
 
-`CelebrationScreen` passa para o padrão de guia (como `AchievementDetailScreen`): medalha animada da conquista ou o nível, título, frase, chip de XP e "Continuar". O fundo da folha ganha uma chuva curta de **moedas e notas** (`MoneyRainView`, `Canvas` + `TimelineView`, 2,5 s): moedas douradas girando no eixo Y e notas verdes balançando ao cair. Com Reduzir movimento não há chuva.
+`CelebrationScreen` moves to the guide pattern (like `AchievementDetailScreen`): the animated medal of the achievement or the level, title, sentence, XP chip and "Continuar". The sheet's background gets a short rain of **coins and notes** (`MoneyRainView`, `Canvas` + `TimelineView`, 2.5 s): golden coins spinning on the Y axis and green notes swaying as they fall. With Reduce Motion there is no rain.
 
-## Fases
+## Phases
 
-1. **Portão freemium:** `ProAccess.isPro`, remoção dos bloqueios de escrita e da Jornada pausada, intents, notificações e deep links livres, backups, importação, inteligência e MCP no Pro, paywall novo e oferta semanal. Testes.
-2. **Tapume:** `ProCurtain` e aplicação nos componentes. Revisão de design.
-3. **Conquistas de tempo de Pro:** histórico do StoreKit, `GameEvent.proMonth`, grupo novo, textos e testes.
-4. **Exclusivos:** ícones Ouro, avatares Ouro, `PackAccess.pro` e volta ao padrão ao perder o Pro.
-5. **Folha de conquista** com a chuva de moedas e notas.
-6. **Docs e verificação:** `decisions.md`, `gamification.md`, `roadmap.md`, `capture.md`, a referência `monetization.md` do apple-sdd, 10 idiomas, build das 3 plataformas, testes e conferência no iPhone.
+1. **Freemium gate:** `ProAccess.isPro`, removal of the write locks and of the paused Journey, free intents, notifications and deep links, backups, import, intelligence and MCP in Pro, new paywall and weekly offer. Tests.
+2. **Curtain:** `ProCurtain` and its application on the components. Design review.
+3. **Pro-time achievements:** StoreKit history, `GameEvent.proMonth`, new group, texts and tests.
+4. **Exclusives:** Gold icons, Gold avatars, `PackAccess.pro` and a return to the default on losing Pro.
+5. **Achievement sheet** with the rain of coins and notes.
+6. **Docs and verification:** `decisions.md`, `gamification.md`, `roadmap.md`, `capture.md`, the apple-sdd `monetization.md` reference, 10 languages, build on the 3 platforms, tests and a check on the iPhone.
 
-## Troca de plano e perda do Cashly Pro (18/10/2026)
+## Plan change and losing Cashly Pro (2026-10-18)
 
-### Níveis do grupo
+### Group levels
 
-O grupo "Cashly Pro" tem dois níveis: **Anual no nível 1** (acima) e **Mensal no nível 2**. Está assim no `Cashly.storekit`; no App Store Connect a ordem ainda precisa ser conferida pela sessão principal com o ok do usuário. `ShopItem.planLevel` repete a ordem no domínio.
+The "Cashly Pro" group has two levels: **Yearly at level 1** (top) and **Monthly at level 2**. It is like this in `Cashly.storekit`; in App Store Connect the order still needs to be checked by the main session with the user's ok. `ShopItem.planLevel` repeats the order in the domain.
 
-- **Mensal → Anual** é upgrade: vale na hora e a Apple reembolsa a parte não usada do mensal, proporcional.
-- **Anual → Mensal** é downgrade: o Anual segue até a renovação e o Mensal começa nela (a troca fica agendada no `autoRenewPreference`).
-- O app só compra o outro plano do grupo; quem decide e faz a troca é o StoreKit.
+- **Monthly → Yearly** is an upgrade: it applies immediately and Apple refunds the unused part of the monthly, prorated.
+- **Yearly → Monthly** is a downgrade: Yearly continues until renewal and Monthly starts then (the change stays scheduled in `autoRenewPreference`).
+- The app only buys the other plan of the group; StoreKit decides and makes the switch.
 
-### Estado da assinatura
+### Subscription state
 
-- `StoreClient.subscriptionStatuses()` lê `Product.SubscriptionInfo.status(for:)` do grupo (o ID do grupo vem do `subscriptionGroupID` da última transação de cada plano). Transação e `renewalInfo` passam pelo `VerificationResult`: sem transação verificada o status é descartado; sem `renewalInfo` verificado, os dados de renovação ficam vazios.
-- O tipo do domínio é `ProSubscription` (`CashlyDomain`; `SubscriptionStatus` colide com um tipo do StoreKit): estado (`subscribed`, `expired`, `inGracePeriod`, `inBillingRetry`, `revoked`), plano atual, se renova, plano da próxima renovação, data de renovação ou expiração, fim da carência, motivo da expiração e se é teste grátis.
-- `StoreClient.statusUpdates` escuta `Product.SubscriptionInfo.Status.updates` (ex.: renovação desligada no Ajustes do sistema) e o `StoreModel` refaz o estado a cada aviso.
-- `StoreTransaction.isUpgraded`: transações substituídas por upgrade não contam como plano atual (continuam no tempo de Pro, porque os intervalos são unidos).
+- `StoreClient.subscriptionStatuses()` reads `Product.SubscriptionInfo.status(for:)` of the group (the group ID comes from the `subscriptionGroupID` of the last transaction of each plan). The transaction and `renewalInfo` go through `VerificationResult`: without a verified transaction the status is discarded; without verified `renewalInfo`, the renewal data stays empty.
+- The domain type is `ProSubscription` (`CashlyDomain`; `SubscriptionStatus` collides with a StoreKit type): state (`subscribed`, `expired`, `inGracePeriod`, `inBillingRetry`, `revoked`), current plan, whether it renews, plan of the next renewal, renewal or expiration date, end of the grace period, expiration reason and whether it is a free trial.
+- `StoreClient.statusUpdates` listens to `Product.SubscriptionInfo.Status.updates` (e.g. renewal turned off in the system Settings) and `StoreModel` rebuilds the state on every notice.
+- `StoreTransaction.isUpgraded`: transactions replaced by an upgrade do not count as the current plan (they stay in the Pro time, because the intervals are merged).
 
-### A regra única de "é Pro"
+### The single "is Pro" rule
 
-`StoreState.load` (no `FeatureStore`) junta `currentEntitlements` e os status, e é usada pelo `StoreModel.refresh()` e pelo `ProRule.isPro(isEnforced:)`, que agora é o corpo do `CashlyServices.isPro()` (backup automático na abertura). Ordem:
+`StoreState.load` (in `FeatureStore`) joins `currentEntitlements` and the statuses, and is used by `StoreModel.refresh()` and by `ProRule.isPro(isEnforced:)`, which is now the body of `CashlyServices.isPro()` (automatic backup on opening). Order:
 
-1. flag `pro` desligada → Pro;
-2. simulação do desenvolvedor (`StoreOverride`) → o que ela disser;
-3. com status do grupo → `ProSubscription.grantsPro(at:)`: assinado até a expiração (com 1 dia de folga se a renovação está ligada, para uma renovação que chega atrasada não derrubar o Pro e resetar ícone e foto), carência até o fim da carência; nova tentativa de cobrança sem carência, expirada e revogada não são Pro;
-4. sem status (offline ou nunca assinou) → a transação de assinatura em `currentEntitlements`, sem conferir a data, porque o StoreKit já só devolve assinado ou em carência.
+1. `pro` flag turned off → Pro;
+2. developer simulation (`StoreOverride`) → whatever it says;
+3. with a group status → `ProSubscription.grantsPro(at:)`: subscribed until expiration (with 1 day of slack if renewal is on, so a late renewal does not drop Pro and reset the icon and photo), grace until the end of the grace period; billing retry without a grace period, expired and revoked are not Pro;
+4. without a status (offline or never subscribed) → the subscription transaction in `currentEntitlements`, without checking the date, because StoreKit already only returns subscribed or in grace.
 
-Isso corrige o bug em que a janela mostrava Pro na carência (entitlement presente) mas o `CashlyServices.isPro()` exigia `expirationDate > now` e desligava backup e MCP.
+This fixes the bug in which the window showed Pro in the grace period (entitlement present) but `CashlyServices.isPro()` required `expirationDate > now` and turned off backup and MCP.
 
-### Expiração com o app aberto, primeiro plano e reembolso
+### Expiration with the app open, foreground and refund
 
-- Depois de cada `refresh()`, o `StoreModel` agenda outro para o fim do acesso (`nextCheck`, fim da carência ou expiração, mais 1 s).
-- A `MainScreen` chama `store.refresh()` ao voltar para o primeiro plano.
-- Reembolso e revogação chegam por `Transaction.updates` (`handle` termina a transação e refaz o estado).
-- Em todos esses casos o `entitlement` deixa de ser ativo, o `ProAccess.isPro` cai e o caminho "ao perder o Pro" roda como antes: `MainScreen` reseta ícone e fotos exclusivos (`dropProIcon`, `dropProPhotos`), o `MCPModel.isPro` desliga o servidor, o backup automático não roda na próxima abertura e as compras da loja ficam (`owned` não depende da assinatura).
-- O lembrete do fim do teste é apagado quando o teste deixa de renovar (renovação desligada ou troca de plano).
+- After each `refresh()`, `StoreModel` schedules another one for the end of access (`nextCheck`, end of grace or expiration, plus 1 s).
+- `MainScreen` calls `store.refresh()` on returning to the foreground.
+- Refund and revocation arrive through `Transaction.updates` (`handle` finishes the transaction and rebuilds the state).
+- In all these cases the `entitlement` stops being active, `ProAccess.isPro` drops and the "on losing Pro" path runs as before: `MainScreen` resets the exclusive icon and photos (`dropProIcon`, `dropProPhotos`), `MCPModel.isPro` turns off the server, the automatic backup does not run on the next opening and the store purchases stay (`owned` does not depend on the subscription).
+- The end-of-trial reminder is deleted when the trial stops renewing (renewal turned off or plan switched).
 
-### Ajustes › Cashly Pro
+### Settings › Cashly Pro
 
-| Situação | Linha do plano | Extra |
+| Situation | Plan row | Extra |
 | --- | --- | --- |
-| Assinado, renova | "Active" · "Renews on …" | "Switch to Annual" (no Mensal) ou "Switch to Monthly" (no Anual) |
-| Renovação desligada | "Active" · "Pro until … (renewal off)" | "Turn On Renewal" · "Keep Cashly Pro after …." (abre o Gerenciar assinatura); sem troca de plano, porque não há próxima renovação |
-| Downgrade agendado | "Active" · "Switches to Monthly on …" | sem troca (já agendada); comprar o Anual de novo cancelaria o downgrade sem cobrar, ver as respostas abaixo |
-| Teste grátis | "Free Trial" · "Trial ends on …" | sem troca (fica no Gerenciar assinatura); o upgrade encerraria o teste e cobraria na hora, o downgrade só mudaria a cobrança do fim do teste |
-| Carência | "Active" · "Pro until … while Apple retries the payment" | aviso "Update Payment Method", que abre o Gerenciar assinatura |
-| Nova tentativa de cobrança | "On Hold" · "Pro returns once the payment goes through" | o mesmo aviso; sem "Subscribe" nem teste grátis |
-| Expirada ou revogada | "Expired" · "Expired on …" | "Subscribe" |
+| Subscribed, renews | "Active" · "Renews on …" | "Switch to Annual" (on Monthly) or "Switch to Monthly" (on Yearly) |
+| Renewal off | "Active" · "Pro until … (renewal off)" | "Turn On Renewal" · "Keep Cashly Pro after …." (opens Manage subscription); no plan switch, because there is no next renewal |
+| Downgrade scheduled | "Active" · "Switches to Monthly on …" | no switch (already scheduled); buying Yearly again would cancel the downgrade without charging, see the answers below |
+| Free trial | "Free Trial" · "Trial ends on …" | no switch (stays in Manage subscription); the upgrade would end the trial and charge at once, the downgrade would only change the billing at the end of the trial |
+| Grace period | "Active" · "Pro until … while Apple retries the payment" | "Update Payment Method" notice, which opens Manage subscription |
+| Billing retry | "On Hold" · "Pro returns once the payment goes through" | the same notice; no "Subscribe" or free trial |
+| Expired or revoked | "Expired" · "Expired on …" | "Subscribe" |
 
-- A troca abre a folha `PlanSwitchScreen`, no estilo da `ShopItemScreen` (altura medida): título, o que muda e quando (upgrade: começa hoje, com reembolso proporcional do Mensal; downgrade: o Anual segue até a data e o Mensal começa nela), o preço do plano de destino, o botão principal "Switch for …/year" ou "Switch on …" (`pro.switch.confirm`) e "Not Now". Não é `confirmationDialog`, que fica para ações destrutivas. "Turn On Renewal" usa o `appTint` (ação); a mostarda fica para o status.
-- No macOS o aviso e o Gerenciar assinatura abrem `apps.apple.com/account/subscriptions`.
-- Identificadores para as capturas: `pro.switch`, `pro.payment` e `pro.renewal`.
-- **Nova tentativa de cobrança fora da tela do Pro:** a pessoa continua assinante. A raiz de Ajustes troca o "Come Back to Cashly Pro" pela linha "Update Payment Method" (`pro.payment`), "Plan and Purchases" mostra "On Hold" e o chip do perfil também (tom de aviso). O `ProAccess` ganha `isOnHold`: os cards "Cashly Pro" por tela dizem "Update Payment Method" e o `present()` abre o Gerenciar assinatura (`CashlyNavigation.isManagingSubscription`) em vez do paywall; a oferta semanal da abertura não aparece; o cartão do Pro na loja mostra "On Hold".
-- **Teste grátis só para quem nunca assinou:** `trialDays(for:)` devolve nada quando há qualquer status de assinatura, inclusive nos cards do paywall.
-- **Ask to Buy aprovado** pelo `Transaction.updates` limpa o `pending` do item.
-- **Sem "Expired" no futuro:** o `lapsed()` usa a data de revogação quando houver e ignora datas futuras; sem data passada, o estado é `.none`.
-- Texto e lógica ficam no `StoreModel+Subscription` (`planTitle`, `planDetail`, `paymentNotice`, `canSubscribe`, `planSwitch`, `switchPlan()`); a `ProSection` só desenha.
+- The switch opens the `PlanSwitchScreen` sheet, in the style of `ShopItemScreen` (measured height): title, what changes and when (upgrade: starts today, with a prorated refund of the Monthly; downgrade: Yearly continues until the date and Monthly starts then), the price of the target plan, the main button "Switch for …/year" or "Switch on …" (`pro.switch.confirm`) and "Not Now". It is not a `confirmationDialog`, which is kept for destructive actions. "Turn On Renewal" uses `appTint` (action); mustard is kept for status.
+- On macOS the notice and Manage subscription open `apps.apple.com/account/subscriptions`.
+- Identifiers for the screenshots: `pro.switch`, `pro.payment` and `pro.renewal`.
+- **Billing retry outside the Pro screen:** the person is still a subscriber. The Settings root swaps "Come Back to Cashly Pro" for the "Update Payment Method" row (`pro.payment`), "Plan and Purchases" shows "On Hold" and so does the profile chip (warning tone). `ProAccess` gets `isOnHold`: the per-screen "Cashly Pro" cards say "Update Payment Method" and `present()` opens Manage subscription (`CashlyNavigation.isManagingSubscription`) instead of the paywall; the weekly offer on opening does not appear; the Pro card in the store shows "On Hold".
+- **Free trial only for those who never subscribed:** `trialDays(for:)` returns nothing when there is any subscription status, including on the paywall cards.
+- **Approved Ask to Buy** through `Transaction.updates` clears the item's `pending`.
+- **No "Expired" in the future:** `lapsed()` uses the revocation date when there is one and ignores future dates; with no past date, the state is `.none`.
+- Text and logic stay in `StoreModel+Subscription` (`planTitle`, `planDetail`, `paymentNotice`, `canSubscribe`, `planSwitch`, `switchPlan()`); `ProSection` only draws.
 
-### Simulação do desenvolvedor
+### Developer simulation
 
-Ajustes › Desenvolvedor › Loja ganha quatro estados para as capturas: **Renewal Off** (Anual sem renovar), **Downgrade Scheduled** (Anual com Mensal na renovação), **Grace Period** (Anual na carência por 13 dias) e **Billing Retry** (Anual em nova tentativa, sem Pro). O "Pro" simulado passa a ser Mensal, para mostrar o "Switch to Annual". A simulação monta um `ProSubscription` e o `Entitlement` sai da mesma regra.
+Settings › Developer › Store gets four states for the screenshots: **Renewal Off** (Yearly not renewing), **Downgrade Scheduled** (Yearly with Monthly at renewal), **Grace Period** (Yearly in grace for 13 days) and **Billing Retry** (Yearly in billing retry, without Pro). The simulated "Pro" is now Monthly, to show the "Switch to Annual". The simulation builds a `ProSubscription` and the `Entitlement` comes out of the same rule.
 
-### Testes
+### Tests
 
-- `CashlyDomainTests/ProSubscriptionTests`: Pro por estado, folga da renovação, carência, nova tentativa, revogada e expirada, teste grátis, troca agendada, escolha entre vários status e níveis.
-- `FeatureStoreTests/ProPlanChangeTests` (com o `FakeStoreClient`): carência é Pro na janela e no `ProRule` (o bug), nova tentativa sem carência não é, revogada e expirada não são, flag e simulação vêm antes do StoreKit, expiração com o app aberto derruba o Pro na data, renovação desligada e reembolso chegam enquanto o `start()` escuta, transação de upgrade é ignorada, upgrade e downgrade com textos e compra, teste sem troca e sem lembrete ao desligar a renovação, e os estados simulados.
-- Também cobrem: nova tentativa sem teste grátis, renovação desligada sem troca e com "Turn On Renewal", Ask to Buy aprovado limpando o `pending`, `lapsed()` sem data futura, o chip "On Hold" (`GeneralSettingsTests`) e o `presentPro(isOnHold:)` (`ProAccessTests`).
-- `CashlyStoreTests/PlanChangeTests` (com `SKTestSession`, `StoreKitClient` e `StoreModel` reais): upgrade imediato, downgrade na renovação, cancelar o downgrade comprando o plano atual, troca durante o teste grátis nos dois sentidos, teste grátis que não volta e tempo de Pro que continua contando. Os casos estão em [validation.md](validation.md#compras-storekit).
+- `CashlyDomainTests/ProSubscriptionTests`: Pro by state, renewal slack, grace, billing retry, revoked and expired, free trial, scheduled switch, choice among several statuses and levels.
+- `FeatureStoreTests/ProPlanChangeTests` (with `FakeStoreClient`): grace is Pro in the window and in `ProRule` (the bug), billing retry without grace is not, revoked and expired are not, flag and simulation come before StoreKit, expiration with the app open drops Pro on the date, renewal turned off and refund arrive while `start()` listens, an upgrade transaction is ignored, upgrade and downgrade with texts and purchase, trial with no switch and no reminder when renewal is turned off, and the simulated states.
+- They also cover: billing retry without a free trial, renewal turned off with no switch and with "Turn On Renewal", approved Ask to Buy clearing `pending`, `lapsed()` with no future date, the "On Hold" chip (`GeneralSettingsTests`) and `presentPro(isOnHold:)` (`ProAccessTests`).
+- `CashlyStoreTests/PlanChangeTests` (with `SKTestSession`, real `StoreKitClient` and `StoreModel`): immediate upgrade, downgrade at renewal, canceling the downgrade by buying the current plan, a switch during the free trial in both directions, a free trial that does not come back and Pro time that keeps counting. The cases are in [validation.md](validation.md#purchases-storekit).
 
-### Respostas do StoreKit Testing (19/10/2026)
+### StoreKit Testing answers (2026-10-19)
 
-Medido no `SKTestSession` (Xcode 27.0 beta 6, iOS 27.0, iPhone 17 Pro) e conferido na documentação da Apple.
+Measured in `SKTestSession` (Xcode 27.0 beta 6, iOS 27.0, iPhone 17 Pro) and checked against Apple's documentation.
 
-**a. Comprar o outro plano durante o teste grátis**
+**a. Buying the other plan during the free trial**
 
-- **Mensal em teste → Anual (upgrade):** a compra vale na hora. Vem uma transação nova do Anual, **sem oferta** (paga, vence em 1 ano), o teste do Mensal para de renovar e o `entitlement` passa de `.trial` para `.active`. A pessoa perde os dias grátis que faltavam e é cobrada no ato. A elegibilidade ao teste continua vazia.
-- **Anual em teste → Mensal (downgrade):** a compra devolve sucesso, mas nenhuma transação é criada. O teste do Anual continua até o fim, só o `autoRenewPreference` vira Mensal: ao fim do teste a cobrança é a do Mensal. `scheduledPlan == .proMonthly` e `planDetail` diz "Switches to Monthly on …".
-- Apple: "Existing subscribers are not eligible for an introductory offer for any product within the same subscription group. For example, customers are not eligible if they are upgrading, downgrading, or crossgrading" (Implementing introductory offers in your app). Upgrades valem na hora e downgrades na próxima renovação (Handling Subscriptions Billing; WWDC20 10661).
-- Conclusão: esconder a troca no Mensal em teste é certo, porque o "Switch to Annual" encerraria o teste e cobraria o ano no ato. No Anual em teste, o downgrade não tira nada: o teste continua e o Mensal só começa ao fim dele.
+- **Monthly in trial → Yearly (upgrade):** the purchase applies at once. A new Yearly transaction arrives, **with no offer** (paid, expires in 1 year), the Monthly trial stops renewing and the `entitlement` goes from `.trial` to `.active`. The person loses the free days that were left and is charged on the spot. Trial eligibility stays empty.
+- **Yearly in trial → Monthly (downgrade):** the purchase returns success, but no transaction is created. The Yearly trial continues to the end, only `autoRenewPreference` becomes Monthly: at the end of the trial the charge is the Monthly one. `scheduledPlan == .proMonthly` and `planDetail` says "Switches to Monthly on …".
+- Apple: "Existing subscribers are not eligible for an introductory offer for any product within the same subscription group. For example, customers are not eligible if they are upgrading, downgrading, or crossgrading" (Implementing introductory offers in your app). Upgrades apply at once and downgrades at the next renewal (Handling Subscriptions Billing; WWDC20 10661).
+- Conclusion: hiding the switch on Monthly in trial is right, because "Switch to Annual" would end the trial and charge the year on the spot. On Yearly in trial, the downgrade takes nothing away: the trial continues and Monthly only starts at the end of it.
 
-**b. Comprar de novo o plano atual cancela um downgrade agendado?**
+**b. Does buying the current plan again cancel a scheduled downgrade?**
 
-- **Sim.** Anual pago com o Mensal agendado → `buy(.proYearly)` devolve sucesso sem transação nova e sem cobrança, o `autoRenewPreference` volta para o Anual, `scheduledPlan` fica `nil`, o `planSwitch` volta a oferecer o Mensal e a renovação seguinte é Anual. O mesmo vale durante o teste grátis.
-- Apple, no `DID_CHANGE_RENEWAL_PREF`: "If the subtype is empty, the customer changed their renewal preference back to the current subscription, effectively canceling a downgrade" (App Store Server Notifications, `notificationType`).
+- **Yes.** Paid Yearly with Monthly scheduled → `buy(.proYearly)` returns success with no new transaction and no charge, `autoRenewPreference` goes back to Yearly, `scheduledPlan` becomes `nil`, `planSwitch` offers Monthly again and the next renewal is Yearly. The same holds during the free trial.
+- Apple, in `DID_CHANGE_RENEWAL_PREF`: "If the subtype is empty, the customer changed their renewal preference back to the current subscription, effectively canceling a downgrade" (App Store Server Notifications, `notificationType`).
 
-**c. Existe um intervalo com `currentEntitlements` vazio na renovação automática?**
+**c. Is there a gap with empty `currentEntitlements` on automatic renewal?**
 
-- **No StoreKit Testing, sim, mas a folga de 1 dia não o cobre.** Com `oneRenewalEveryTenSeconds`, cada renovação chegou de 3,5 a 10 s depois da expiração (a transação nova vem com a compra recuada para a expiração anterior). Nesse intervalo `currentEntitlements` fica vazio **e o status já diz `expired` com `willAutoRenew == false`** e `expirationReason == nil`. Como a folga só vale para `subscribed` com a renovação ligada, o `StoreModel` e o `ProRule` derrubam o Pro até a renovação chegar. Em parte das execuções a renovação acelerada nem chegou.
-- Apple: "During the 24-hour period before the subscription expires, the App Store starts trying to renew it automatically" e "The App Store renews the subscription slightly before it expires, to prevent any lapse in the subscription. However, lapses are still possible", por exemplo em problema de cobrança, que vira nova tentativa ou carência (Handling Subscriptions Billing). Na produção, então, a renovação chega antes da expiração e não deveria haver intervalo.
-- Conclusão: o intervalo medido é um artefato do tempo acelerado e não justifica a folga. A folga continua útil para outro caso, que o `SKTestSession` não reproduz: status ainda `subscribed` com a data vencida porque o aparelho não sincronizou (offline na hora da renovação), e o `nextCheck` cair na data exata. Fica como está; conferir no sandbox (renovação mensal a cada 5 min) se o status passa por `expired` antes da transação nova.
-- Nenhum defeito claro no código: os testes passaram sem mudar o `StoreModel` nem o `ProSubscription`.
+- **In StoreKit Testing, yes, but the 1-day slack does not cover it.** With `oneRenewalEveryTenSeconds`, each renewal arrived 3.5 to 10 s after the expiration (the new transaction comes with the purchase backdated to the previous expiration). In that gap `currentEntitlements` is empty **and the status already says `expired` with `willAutoRenew == false`** and `expirationReason == nil`. Since the slack only applies to `subscribed` with renewal on, `StoreModel` and `ProRule` drop Pro until the renewal arrives. In some runs the accelerated renewal did not even arrive.
+- Apple: "During the 24-hour period before the subscription expires, the App Store starts trying to renew it automatically" and "The App Store renews the subscription slightly before it expires, to prevent any lapse in the subscription. However, lapses are still possible", for example on a billing problem, which becomes a billing retry or grace period (Handling Subscriptions Billing). In production, then, the renewal arrives before the expiration and there should be no gap.
+- Conclusion: the measured gap is an artifact of the accelerated time and does not justify the slack. The slack stays useful for another case, which `SKTestSession` does not reproduce: status still `subscribed` with the date passed because the device did not sync (offline at renewal time), and `nextCheck` landing on the exact date. It stays as it is; check in the sandbox (monthly renewal every 5 min) whether the status goes through `expired` before the new transaction.
+- No clear defect in the code: the tests passed without changing `StoreModel` or `ProSubscription`.
 
-**Recomendações de interface (não implementadas)**
+**Interface recommendations (not implemented)**
 
-1. **"Keep Annual" com o downgrade agendado:** hoje não há como desfazer pelo app. Pelo item b, basta `buy(.proYearly)`, sem cobrança. Vale mostrar a opção na linha "Switches to Monthly on …".
-2. **Downgrade no Anual em teste grátis:** dá para oferecer "Switch to Monthly" com a data do fim do teste. O teste continua e só a cobrança seguinte muda.
-3. **Upgrade no Mensal em teste grátis:** manter escondido. Se um dia aparecer, o texto precisa dizer que o teste acaba e a cobrança do ano é no ato.
+1. **"Keep Annual" with the downgrade scheduled:** today there is no way to undo it from the app. By item b, `buy(.proYearly)` is enough, with no charge. It is worth showing the option on the "Switches to Monthly on …" row.
+2. **Downgrade on Yearly in a free trial:** it is possible to offer "Switch to Monthly" with the trial end date. The trial continues and only the next charge changes.
+3. **Upgrade on Monthly in a free trial:** keep it hidden. If it ever appears, the text must say the trial ends and the year is charged on the spot.

@@ -1,135 +1,135 @@
 # Design system
 
-O `CashlyDesignSystem` é o único lugar com valores visuais: espaçamentos, raios, opacidades, tamanhos, tipografia, cores e componentes sem regra de negócio. As features usam só os tokens. Número solto de espaçamento, raio, opacidade ou tamanho de fonte fora do design system é erro de lint (`design_token_*` em `.swiftlint.yml`).
+`CashlyDesignSystem` is the only place with visual values: spacing, radii, opacities, sizes, typography, colors and components with no business rules. Features use only the tokens. A loose number for spacing, radius, opacity or font size outside the design system is a lint error (`design_token_*` in `.swiftlint.yml`).
 
-O pacote não depende de nenhum outro módulo do app. Componentes que precisam de dados ou de formatação do app (moeda, categoria) ficam no `FeatureCore` e montam os do design system. Por exemplo, `FigureHeader(title:amount:)` e `FigureBlock(caption:amount:)` são atalhos do `FeatureCore` que formatam o valor em moeda.
+The package does not depend on any other module of the app. Components that need app data or formatting (currency, category) live in `FeatureCore` and assemble the design system ones. For example, `FigureHeader(title:amount:)` and `FigureBlock(caption:amount:)` are `FeatureCore` shortcuts that format the value as currency.
 
 ## Tokens
 
-### Espaçamento (`CGFloat`)
+### Spacing (`CGFloat`)
 
-| Token | Valor | Uso típico |
+| Token | Value | Typical use |
 | --- | --- | --- |
-| `.spaceHairline` | 2 | Texto e legenda colados |
-| `.space2XS` | 4 | Linhas de texto num mesmo bloco, padding vertical de chip |
-| `.spaceXS` | 6 | Ícone e texto pequenos |
-| `.spaceS` | 8 | Itens de um mesmo grupo |
-| `.spaceM` | 12 | Ícone e conteúdo de uma linha, blocos de um cartão |
-| `.spaceL` | 16 | Padding de cartão, blocos de uma página |
-| `.spaceInset` | 20 | Margem das listas e recuo das linhas agrupadas |
-| `.spaceXL` | 24 | Entre seções e páginas dos guias |
-| `.space2XL` | 32 | Respiro de destaque |
+| `.spaceHairline` | 2 | Text and caption stuck together |
+| `.space2XS` | 4 | Lines of text in the same block, vertical chip padding |
+| `.spaceXS` | 6 | Small icon and text |
+| `.spaceS` | 8 | Items of the same group |
+| `.spaceM` | 12 | Icon and content of a row, blocks of a card |
+| `.spaceL` | 16 | Card padding, blocks of a page |
+| `.spaceInset` | 20 | List margin and indent of grouped rows |
+| `.spaceXL` | 24 | Between sections and between guide pages |
+| `.space2XL` | 32 | Highlight breathing room |
 
-### Raio (`CGFloat`)
+### Radius (`CGFloat`)
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 | --- | --- | --- |
-| `.radiusS` | 8 | Chips e tags |
-| `.radiusM` | 16 | Blocos e cartões internos |
-| `.radiusL` | 22 | Cartões de exemplo e de destaque |
-| `.radiusGroup` | 26 | Grupos das listas adaptáveis |
+| `.radiusS` | 8 | Chips and tags |
+| `.radiusM` | 16 | Blocks and inner cards |
+| `.radiusL` | 22 | Example and highlight cards |
+| `.radiusGroup` | 26 | Groups of adaptive lists |
 
-### Opacidade (`Double`)
+### Opacity (`Double`)
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 | --- | --- | --- |
-| `.opacityFill` | 0,12 | Fundos neutros e blocos tingidos |
-| `.opacityTint` | 0,2 | Fundo de chip e de badge na cor do conteúdo |
-| `.opacitySoft` | 0,35 | Partes secundárias de barras e gráficos |
-| `.opacityStrong` | 0,8 | Elementos quase opacos sobre cor |
-| `.opacityHidden` | 0,02 | Campos invisíveis que ainda recebem foco |
+| `.opacityFill` | 0.12 | Neutral backgrounds and tinted blocks |
+| `.opacityTint` | 0.2 | Chip and badge background in the content color |
+| `.opacitySoft` | 0.35 | Secondary parts of bars and charts |
+| `.opacityStrong` | 0.8 | Almost opaque elements over color |
+| `.opacityHidden` | 0.02 | Invisible fields that still receive focus |
 
-### Tamanho (`CGFloat`)
+### Size (`CGFloat`)
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 | --- | --- | --- |
-| `.badgeS` | 28 | Badge de símbolo em blocos pequenos |
-| `.badgeM` | 36 | Badge em linhas compactas e exemplos |
-| `.badgeL` | 44 | Badge em linhas de lista (alvo de toque mínimo) |
-| `.avatarHero` | 104 | Foto do perfil no cabeçalho dos Ajustes |
-| `.medallion` | 112 | Medalhão animado da folha de conquista |
-| `.barHeight` | 10 | Barras de progresso e segmentadas |
-| `.rowHeight` | 44 | Altura mínima das linhas |
-| `.readableColumn` | 560 | Coluna central de formulários e páginas (`readableWidth()`) |
-| `.inspectorMin` | 320 | Largura mínima do inspector das rotas |
-| `.inspectorIdeal` | 400 | Largura com que o inspector abre; somada à coluna central, é a largura de janela a partir da qual rotas abrem ao lado (960 pt) |
-| `.inspectorMax` | 480 | Largura máxima do inspector |
+| `.badgeS` | 28 | Symbol badge in small blocks |
+| `.badgeM` | 36 | Badge in compact rows and examples |
+| `.badgeL` | 44 | Badge in list rows (minimum touch target) |
+| `.avatarHero` | 104 | Profile photo in the Settings header |
+| `.medallion` | 112 | Animated medallion of the achievement sheet |
+| `.barHeight` | 10 | Progress and segmented bars |
+| `.rowHeight` | 44 | Minimum row height |
+| `.readableColumn` | 560 | Central column of forms and pages (`readableWidth()`) |
+| `.inspectorMin` | 320 | Minimum width of the route inspector |
+| `.inspectorIdeal` | 400 | Width the inspector opens with; added to the central column, it is the window width from which routes open alongside (960 pt) |
+| `.inspectorMax` | 480 | Maximum width of the inspector |
 
-### Tipografia (`Font`)
+### Typography (`Font`)
 
-Os estilos de texto do sistema (`.headline`, `.subheadline`, `.footnote`…) continuam sendo usados direto, com Dynamic Type. Os tokens cobrem as combinações repetidas:
+The system text styles (`.headline`, `.subheadline`, `.footnote`…) are still used directly, with Dynamic Type. The tokens cover the repeated combinations:
 
-| Token | Definição | Uso |
+| Token | Definition | Use |
 | --- | --- | --- |
-| `.amountHero` | `largeTitle` black | Valor principal de uma seção |
-| `.amountTitle` | `title` bold | Valor de destaque dentro de cartão |
-| `.amountRow` | `title3` bold | Valor em blocos e linhas fortes |
-| `.amountInput` | 40 pt black | Campo de valor dos editores |
-| `.chipLabel` | `caption` bold | Texto de chip |
-| `.rowTitle` | `body` semibold | Nome numa linha de lista |
-| `.buttonLabel` | `body` semibold | Rótulo de botão e de menu |
-| `.titleLarge` | `title` bold | Título de página dos guias |
-| `.titleMedium` | `title2` bold | Título de estado vazio e de bloco |
+| `.amountHero` | `largeTitle` black | Main value of a section |
+| `.amountTitle` | `title` bold | Highlight value inside a card |
+| `.amountRow` | `title3` bold | Value in blocks and strong rows |
+| `.amountInput` | 40 pt black | Value field of the editors |
+| `.chipLabel` | `caption` bold | Chip text |
+| `.rowTitle` | `body` semibold | Name in a list row |
+| `.buttonLabel` | `body` semibold | Button and menu label |
+| `.titleLarge` | `title` bold | Page title of the guides |
+| `.titleMedium` | `title2` bold | Title of an empty state and of a block |
 
-`sectionTitle()` define o título das seções.
+`sectionTitle()` defines the section title.
 
-### Ícones (`IconSize`)
+### Icons (`IconSize`)
 
-Símbolos com tamanho fixo usam `.font(.icon(_:weight:))`, nunca `.system(size:)`:
+Symbols with a fixed size use `.font(.icon(_:weight:))`, never `.system(size:)`:
 
-| Caso | Valor | Uso |
+| Case | Value | Use |
 | --- | --- | --- |
-| `.xs` | 10 | Indicador dentro de outro símbolo |
-| `.s` | 18 | Ícone de linha |
-| `.m` | 20 | Ícone de escolha (categorias, avatar) |
-| `.l` | 30 | Ícone de destaque numa linha |
-| `.xl` | 50 | Ícone do editor |
-| `.hero` | 130 | Ícone de fundo do editor de tag |
+| `.xs` | 10 | Indicator inside another symbol |
+| `.s` | 18 | Row icon |
+| `.m` | 20 | Choice icon (categories, avatar) |
+| `.l` | 30 | Highlight icon in a row |
+| `.xl` | 50 | Editor icon |
+| `.hero` | 130 | Background icon of the tag editor |
 
-### Cores
+### Colors
 
-- **Paleta retrô:** `.retroMustard`, `.retroOrange`, `.retroRust`, `.retroOlive`, `.retroTeal`, `.retroDenim`, `.retroPlum`, `.retroBrown`, cada uma com versão clara e escura.
-- **Semânticas:** `.positive`, `.negative`, `.warning`, `.info`, `.disabled`, `.subtleFill`, `.rowFill`.
-- **Par de cores:** a cor de destaque (`appTint`) e `.companion` (denim) se alternam em listas de ícones e em gráficos de duas séries.
-- **Superfícies:** `.groupedBackground`, `.groupedRow`, `.sheetBackground`, `.sheetCard`.
-- **Destaque do app:** `@Environment(\.appTint)` e `.appTint(_:)`.
+- **Retro palette:** `.retroMustard`, `.retroOrange`, `.retroRust`, `.retroOlive`, `.retroTeal`, `.retroDenim`, `.retroPlum`, `.retroBrown`, each with a light and a dark version.
+- **Semantic:** `.positive`, `.negative`, `.warning`, `.info`, `.disabled`, `.subtleFill`, `.rowFill`.
+- **Color pair:** the accent color (`appTint`) and `.companion` (denim) alternate in icon lists and in two-series charts.
+- **Surfaces:** `.groupedBackground`, `.groupedRow`, `.sheetBackground`, `.sheetCard`.
+- **App accent:** `@Environment(\.appTint)` and `.appTint(_:)`.
 
-## Componentes
+## Components
 
-| Componente | O que é |
+| Component | What it is |
 | --- | --- |
-| `Chip(_:color:shape:font:)` | Texto na cor com fundo `.opacityTint`; `.tag` (raio 8) ou `.capsule` |
-| `SymbolBadge(_:color:size:style:)` | Símbolo num círculo, `.tinted` ou `.filled` |
-| `Avatar(_:color:size:)` | Foto de perfil num círculo de qualquer tamanho (28 a 112 pt): monograma ou símbolo brancos sobre o degradê da cor, ou imagem (avatar ilustrado) recortada no círculo. As features usam `ProfileAvatar` do `FeatureCore`, que escolhe o conteúdo a partir da `ProfilePhoto` e põe o rótulo de acessibilidade |
-| `tintedCard(_:radius:)` | Fundo `.opacityFill` na cor, para blocos |
-| `IconRow(_:detail:symbol:color:value:titleColor:)` | Linha de ajustes e ações: símbolo sem preenchimento num quadrado tingido, título, detalhe e valor |
-| `FigureHeader(title:value:numeric:color:detail:)` | Cabeçalho de seção com o número grande fora do grupo |
-| `FigureBlock(caption:value:numeric:color:detail:)` | Número grande com legenda dentro de um cartão |
-| `FigureValue(_:numeric:color:)` | Só o número, com troca animada |
-| `SegmentedBar(count:value:color:)` | Barra em segmentos iguais; `value` vai de 0 a `count` e preenche os segmentos em ordem (pontuação do Dashboard, títulos da Jornada) |
-| `GuideExample` | Cartão dos exemplos preenchidos (guias e estados vazios) |
-| `ExampleRow`, `ExampleBar`, `ExampleHeadline` | Peças dos exemplos dos estados vazios |
-| `surface(tint:in:interactive:)` | Vidro regular (Liquid Glass) |
-| `clearSurface(in:)` | Vidro transparente, para elementos sobre conteúdo |
-| `contentSurface(tint:in:)` | Fundo neutro sem vidro |
-| `prominentButton()` | Botão em vidro, compacto: barra de ferramentas e ícones |
-| `primaryButton()` | Botão principal de tela: vidro, `controlSize(.large)`, largura flexível, `headline` bold arredondada. É o único estilo para a ação principal (guias, paywall, estados vazios, bloqueio, celebrações) |
-| `amountLine()` | Valor em uma linha, encolhendo até a metade |
-| `AdaptiveList`, `AdaptiveStack`, `AdaptiveRow` | Layout que vira colunas no iPad e no iPhone deitado |
-| `readableWidth(_:)` | Coluna central de até `.readableColumn` (560 pt) para formulários |
-| `SelectionMark(isSelected:)` | Marcador de seleção nas colunas |
-| `FlowLayout` | Itens que quebram linha (chips, cápsulas) |
-| `DisclosureLink`, `SurfaceContainer`, `FixedToolbarSpacer` | Navegação e barra |
-| `CurrencyPickerScreen` (`FeatureCore`) | Lista de moedas com busca, seção de sugeridas e cadeado nas moedas bloqueadas; fecha ao escolher. Usada pelo "Paga em" e pelo conversor |
-| `CurrencySymbolBadge(symbol:size:)` (`FeatureCore`) | Símbolo da moeda num quadrado tingido pela `appTint` |
-| `ExchangeNotice`, `EstimatesNotice` (`FeatureCore`) | Aviso de que conversões são estimativas; o segundo só aparece quando o período tem valores convertidos (`FinanceModel.hasEstimates`) |
+| `Chip(_:color:shape:font:)` | Text in the color with a `.opacityTint` background; `.tag` (radius 8) or `.capsule` |
+| `SymbolBadge(_:color:size:style:)` | Symbol in a circle, `.tinted` or `.filled` |
+| `Avatar(_:color:size:)` | Profile photo in a circle of any size (28 to 112 pt): white monogram or symbol over the color's gradient, or an image (illustrated avatar) cropped to the circle. Features use `ProfileAvatar` from `FeatureCore`, which picks the content from the `ProfilePhoto` and sets the accessibility label |
+| `tintedCard(_:radius:)` | `.opacityFill` background in the color, for blocks |
+| `IconRow(_:detail:symbol:color:value:titleColor:)` | Settings and actions row: unfilled symbol in a tinted square, title, detail and value |
+| `FigureHeader(title:value:numeric:color:detail:)` | Section header with the big number outside the group |
+| `FigureBlock(caption:value:numeric:color:detail:)` | Big number with a caption inside a card |
+| `FigureValue(_:numeric:color:)` | Only the number, with an animated change |
+| `SegmentedBar(count:value:color:)` | Bar in equal segments; `value` goes from 0 to `count` and fills the segments in order (Dashboard score, Journey titles) |
+| `GuideExample` | Card of the filled examples (guides and empty states) |
+| `ExampleRow`, `ExampleBar`, `ExampleHeadline` | Pieces of the empty-state examples |
+| `surface(tint:in:interactive:)` | Regular glass (Liquid Glass) |
+| `clearSurface(in:)` | Clear glass, for elements over content |
+| `contentSurface(tint:in:)` | Neutral background without glass |
+| `prominentButton()` | Compact glass button: toolbar and icons |
+| `primaryButton()` | Main screen button: glass, `controlSize(.large)`, flexible width, rounded bold `headline`. It is the only style for the main action (guides, paywall, empty states, lock, celebrations) |
+| `amountLine()` | Value on one line, shrinking down to half |
+| `AdaptiveList`, `AdaptiveStack`, `AdaptiveRow` | Layout that becomes columns on iPad and on iPhone in landscape |
+| `readableWidth(_:)` | Central column of up to `.readableColumn` (560 pt) for forms |
+| `SelectionMark(isSelected:)` | Selection marker in the columns |
+| `FlowLayout` | Items that wrap lines (chips, capsules) |
+| `DisclosureLink`, `SurfaceContainer`, `FixedToolbarSpacer` | Navigation and bar |
+| `CurrencyPickerScreen` (`FeatureCore`) | Currency list with search, a suggested section and a padlock on blocked currencies; closes on choosing. Used by "Paga em" and by the converter |
+| `CurrencySymbolBadge(symbol:size:)` (`FeatureCore`) | Currency symbol in a square tinted by the `appTint` |
+| `ExchangeNotice`, `EstimatesNotice` (`FeatureCore`) | Notice that conversions are estimates; the second only appears when the period has converted values (`FinanceModel.hasEstimates`) |
 
-## Regras
+## Rules
 
-- Valores visuais novos entram primeiro como token; a feature usa o token.
-- Componente usado em mais de uma feature e sem regra de negócio vai para o design system.
-- Barra de ferramentas sempre com símbolos sem `.fill`.
-- Estados vazios mostram exemplos preenchidos da feature. Guias mostram uma animação Lottie sem fundo (`GuideAnimationView` no `FeatureCore`), tingida com a paleta retrô e a cor de destaque.
+- New visual values come in first as a token; the feature uses the token.
+- A component used in more than one feature and with no business rule goes to the design system.
+- Toolbar always with symbols without `.fill`.
+- Empty states show filled examples of the feature. Guides show a Lottie animation with no background (`GuideAnimationView` in `FeatureCore`), tinted with the retro palette and the accent color.
 
-- **`GuideAction(_:sharing:preview:)`** (18/10/2026): variante do botão principal do `GuideSheet` que vira um `ShareLink` de um `SharedProfileInvite` (convite do CloudKit), com o mesmo `primaryButton()`. Usada pela folha "Invite Who Shares It"; se outra folha precisar compartilhar outro tipo, generalize para `Transferable`.
+- **`GuideAction(_:sharing:preview:)`** (2026-10-18): a variant of the `GuideSheet` main button that becomes a `ShareLink` of a `SharedProfileInvite` (CloudKit invitation), with the same `primaryButton()`. Used by the "Invite Who Shares It" sheet; if another sheet needs to share another type, generalize to `Transferable`.
 

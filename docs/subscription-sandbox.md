@@ -1,41 +1,41 @@
-# Compras no sandbox (iPhone com TestFlight)
+# Sandbox purchases (iPhone with TestFlight)
 
-Segunda camada de validação das compras: o que os testes do StoreKit no Xcode Cloud (ver [validation.md](validation.md#compras-storekit)) não alcançam, porque depende do servidor de sandbox da Apple, da conta e do aparelho. Passe o roteiro a cada build candidata que mexa em `FeatureStore`, no catálogo ou nos produtos do App Store Connect.
+Second layer of purchase validation: what the StoreKit tests on Xcode Cloud (see [validation.md](validation.md#purchases-storekit)) do not reach, because it depends on Apple's sandbox server, the account and the device. Run the test script on every candidate build that touches `FeatureStore`, the catalog or the App Store Connect products.
 
-## Antes de começar
+## Before you start
 
-1. Build do TestFlight instalada no iPhone. Builds do TestFlight sempre usam o ambiente de sandbox.
-2. Conta de sandbox criada em App Store Connect › Usuários e Acesso › Sandbox, território Brasil.
-3. No iPhone: Ajustes › [nome] › Mídia e Compras › Sair (sai só da conta de compras de produção). Depois Ajustes › Desenvolvedor › Conta Apple de Sandbox › entrar com a conta de sandbox. Sem a conta de sandbox o TestFlight renova uma vez por dia, até 6 vezes, e não dá para simular falha de cobrança.
-4. Em Ajustes › Desenvolvedor › Conta Apple de Sandbox › Gerenciar ficam a taxa de renovação, as compras interrompidas e a limpeza do histórico. O mesmo pode ser feito pela API com `scripts/sandbox-tester.py` (abaixo).
-5. Para começar do zero: `scripts/sandbox-tester.py clear <email>`, apagar o app, reinstalar pelo TestFlight.
+1. TestFlight build installed on the iPhone. TestFlight builds always use the sandbox environment.
+2. Sandbox account created in App Store Connect › Users and Access › Sandbox, territory Brazil.
+3. On the iPhone: Settings › [name] › Media & Purchases › Sign Out (signs out only of the production purchase account). Then Settings › Developer › Sandbox Apple Account › sign in with the sandbox account. Without the sandbox account TestFlight renews once a day, up to 6 times, and you cannot simulate a billing failure.
+4. In Settings › Developer › Sandbox Apple Account › Manage are the renewal rate, interrupted purchases and clearing the history. The same can be done through the API with `scripts/sandbox-tester.py` (below).
+5. To start from zero: `scripts/sandbox-tester.py clear <email>`, delete the app, reinstall from TestFlight.
 
-Taxas de renovação disponíveis (o mês dura o tempo escolhido; o ano dura proporcionalmente mais): 1 hora, 30, 15, 5 e 3 minutos. Para o roteiro, use 5 minutos (`renewal <email> 5m`). No sandbox uma assinatura renova no máximo 12 vezes e depois para sozinha.
+Available renewal rates (the month lasts the chosen time; the year lasts proportionally longer): 1 hour, 30, 15, 5 and 3 minutes. For the script, use 5 minutes (`renewal <email> 5m`). In the sandbox a subscription renews at most 12 times and then stops by itself.
 
-## Roteiro
+## Test script
 
-Anote em cada cenário o estado no paywall, no card do Cashly Pro em Ajustes e na Jornada.
+In each scenario, note the state in the paywall, in the Cashly Pro card in Settings and in the Journey.
 
-| # | Cenário | Como | Esperado |
+| # | Scenario | How | Expected |
 | --- | --- | --- | --- |
-| 1 | Assinar com teste grátis | Paywall › Anual › Assinar | Folha da Apple mostra 1 semana grátis; depois Ajustes mostra "Free Trial" com a data de término e o lembrete de 2 dias antes é agendado |
-| 2 | Teste grátis só uma vez | Com o histórico do cenário 1, abrir o paywall | Os dois planos sem o selo de teste grátis (mesmo grupo) |
-| 3 | Renovar acelerado | Taxa 5 min; esperar o fim do teste e duas renovações | "Active" com a nova data a cada renovação, sem ação do usuário; tempo de Pro conta meses na Jornada |
-| 4 | Desligar a renovação | Ajustes › Cashly Pro › Gerenciar › Cancelar | Pro continua até a data; depois "Expired" e o paywall volta |
-| 5 | Upgrade Mensal → Anual | Assinar o Mensal, esperar virar pago, assinar o Anual pelo paywall | Troca imediata para o Anual com crédito proporcional; entitlement continua ativo, sem cobrança dupla |
-| 6 | Downgrade Anual → Mensal | Assinar o Anual, depois o Mensal (pelo paywall ou Gerenciar) | Anual segue até o fim do período; o Mensal começa só na renovação; Gerenciar mostra a troca agendada |
-| 7 | Falha de cobrança e nova tentativa | Com a assinatura paga, Ajustes › Desenvolvedor › Conta de Sandbox › Gerenciar › Ajustes da conta › desligar "Permitir compras e renovações" e esperar a renovação | Sem carência, a assinatura entra em nova tentativa de cobrança e o Pro cai. Com o período de carência ligado só para o sandbox (App Store Connect › app › Assinaturas › Período de carência › Only Sandbox Environment), o Pro continua durante a carência. Religar a opção: a cobrança passa e o Pro volta |
-| 8 | Compra interrompida | `interrupt <email> on`; assinar ou comprar um item | Folha pede ação extra (termos); depois de concluir, a compra chega por `Transaction.updates` e desbloqueia sem tocar de novo. Voltar com `interrupt <email> off` |
-| 9 | Reembolso | Não há pedido de reembolso no app; o caso é coberto pelos testes do StoreKit e pelo Transaction Manager do Xcode | Registrar como não testado no sandbox |
-| 10 | Restaurar em outro aparelho | iPad com a mesma conta de sandbox, app recém-instalado, Ajustes › Restaurar compras | Pro e itens não consumíveis voltam; consumíveis não voltam (já foram creditados) |
-| 11 | Compras da loja | Comprar um pacote de ícones, o pacote completo e um consumível (proteção de sequência) | Pacote libera os ícones; o completo libera todos; o consumível credita a Jornada a cada compra e pode ser comprado de novo |
-| 12 | Ask to Buy | Conta de sandbox filha num grupo familiar (opcional) | Compra fica "pendente" e libera quando aprovada |
+| 1 | Subscribe with a free trial | Paywall › Yearly › Subscribe | Apple's sheet shows 1 week free; then Settings shows "Free Trial" with the end date and the reminder 2 days before is scheduled |
+| 2 | Free trial only once | With the history from scenario 1, open the paywall | Both plans without the free trial badge (same group) |
+| 3 | Fast renewal | Rate 5 min; wait for the end of the trial and two renewals | "Active" with the new date at each renewal, with no user action; Pro time counts months in the Journey |
+| 4 | Turn off renewal | Settings › Cashly Pro › Manage › Cancel | Pro continues until the date; then "Expired" and the paywall returns |
+| 5 | Upgrade Monthly → Yearly | Subscribe to Monthly, wait for it to become paid, subscribe to Yearly through the paywall | Immediate switch to Yearly with prorated credit; entitlement stays active, with no double charge |
+| 6 | Downgrade Yearly → Monthly | Subscribe to Yearly, then Monthly (through the paywall or Manage) | Yearly continues to the end of the period; Monthly starts only at renewal; Manage shows the scheduled change |
+| 7 | Billing failure and retry | With the subscription paid, Settings › Developer › Sandbox Account › Manage › Account settings › turn off "Allow purchases and renewals" and wait for the renewal | With no grace period, the subscription goes into billing retry and Pro drops. With the grace period turned on only for the sandbox (App Store Connect › app › Subscriptions › Grace Period › Only Sandbox Environment), Pro continues during the grace. Turn the option back on: the charge goes through and Pro returns |
+| 8 | Interrupted purchase | `interrupt <email> on`; subscribe or buy an item | The sheet asks for an extra action (terms); after finishing, the purchase arrives through `Transaction.updates` and unlocks without another tap. Go back with `interrupt <email> off` |
+| 9 | Refund | There is no refund request in the app; the case is covered by the StoreKit tests and by Xcode's Transaction Manager | Record as not tested in the sandbox |
+| 10 | Restore on another device | iPad with the same sandbox account, freshly installed app, Settings › Restore Purchases | Pro and non-consumable items come back; consumables do not (they were already credited) |
+| 11 | Store purchases | Buy an icon pack, the complete pack and a consumable (streak protection) | The pack unlocks the icons; the complete one unlocks all; the consumable credits the Journey at each purchase and can be bought again |
+| 12 | Ask to Buy | Sandbox child account in a family group (optional) | The purchase stays "pending" and unlocks when approved |
 
-Ao terminar: `scripts/sandbox-tester.py renewal <email> 1h`, `interrupt <email> off` e `clear <email>` para deixar a conta limpa para a próxima rodada.
+When finished: `scripts/sandbox-tester.py renewal <email> 1h`, `interrupt <email> off` and `clear <email>` to leave the account clean for the next round.
 
 ## `scripts/sandbox-tester.py`
 
-Usa a API do App Store Connect com uma chave de API (função Admin ou App Manager). A chave nunca vai para o repositório: só variáveis de ambiente.
+Uses the App Store Connect API with an API key (Admin or App Manager role). The key never goes into the repository: environment variables only.
 
 ```sh
 export ASC_KEY_ID=XXXXXXXXXX
@@ -49,11 +49,11 @@ scripts/sandbox-tester.py interrupt tester@example.com on
 scripts/sandbox-tester.py --dry-run clear tester@example.com
 ```
 
-O testador pode ser o ID ou o email da conta. `--dry-run` só imprime as requisições, sem chave e sem rede. O token JWT (ES256, 15 minutos) é assinado com o `openssl` do sistema; não há dependências.
+The tester can be the account's ID or email. `--dry-run` only prints the requests, with no key and no network. The JWT token (ES256, 15 minutes) is signed with the system's `openssl`; there are no dependencies.
 
-| Comando | Requisição |
+| Command | Request |
 | --- | --- |
-| `list` | `GET /v2/sandboxTesters` (até 200 por página, segue `links.next`) |
-| `clear` | `POST /v2/sandboxTestersClearPurchaseHistoryRequest` com `relationships.sandboxTesters` |
-| `renewal` | `PATCH /v2/sandboxTesters/{id}` com `subscriptionRenewalRate` (`MONTHLY_RENEWAL_EVERY_ONE_HOUR`, `_THIRTY_MINUTES`, `_FIFTEEN_MINUTES`, `_FIVE_MINUTES`, `_THREE_MINUTES`) |
-| `interrupt` | `PATCH /v2/sandboxTesters/{id}` com `interruptPurchases` |
+| `list` | `GET /v2/sandboxTesters` (up to 200 per page, follows `links.next`) |
+| `clear` | `POST /v2/sandboxTestersClearPurchaseHistoryRequest` with `relationships.sandboxTesters` |
+| `renewal` | `PATCH /v2/sandboxTesters/{id}` with `subscriptionRenewalRate` (`MONTHLY_RENEWAL_EVERY_ONE_HOUR`, `_THIRTY_MINUTES`, `_FIFTEEN_MINUTES`, `_FIVE_MINUTES`, `_THREE_MINUTES`) |
+| `interrupt` | `PATCH /v2/sandboxTesters/{id}` with `interruptPurchases` |
