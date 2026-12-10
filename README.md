@@ -86,7 +86,7 @@ claude plugin install cashly@cashly
 | [Validation](docs/validation.md) | The automatic checks and the manual run before a release |
 | [Backlog](docs/backlog.md) | What is left, by priority |
 
-The documents in `docs/` are in Portuguese.
+The documents in `docs/` are in English. The App Store copy in `docs/app-store/` keeps the language of each store.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/mark-dark.svg"><img src="docs/readme/mark-light.svg" alt="" width="24"></picture> License
 

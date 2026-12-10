@@ -1,17 +1,17 @@
-# Motor de análise
+# Analytics engine
 
-A inteligência financeira é o centro do Cashly. Este documento define como ela é construída: isolada da interface, com matemática financeira de verdade, modelos estatísticos e de aprendizado de máquina no aparelho, e modelos de linguagem só para conversar e explicar. Adicionar uma análise nova deve custar um arquivo, os testes dele e uma linha de registro.
+Financial intelligence is the center of Cashly. This document defines how it is built: isolated from the interface, with real financial math, statistical and machine learning models on the device, and language models only to chat and explain. Adding a new analysis should cost one file, its tests and one registry line.
 
-## Princípios
+## Principles
 
-1. **Números vêm do cálculo, nunca do modelo de linguagem.** A matemática e a estatística calculam; os modelos de ML estimam com incerteza declarada; o LLM só narra, responde e organiza. Toda resposta do LLM é conferida contra os fatos que ele recebeu.
-2. **Isolado em camadas.** O motor não conhece SwiftUI nem SwiftData. Ele recebe um retrato imutável dos dados e devolve resultados tipados. As features só exibem.
-3. **Cada análise é um plugin.** Ela declara de que dados precisa, o histórico mínimo, a versão e o tipo do resultado. Um registro descobre, agenda, guarda em cache e ranqueia.
-4. **Rastreável.** Todo resultado carrega a origem: método, versão, parâmetros, revisão dos dados, confiança e as transações que servem de evidência. É isso que alimenta o "Como calculamos" na tela.
-5. **Medido.** Previsões passam por backtest com métricas padrão. A escolha de modelo é feita por dados, não por opinião.
-6. **Privado.** Tudo roda no aparelho por padrão. O Private Cloud Compute da Apple é opcional para raciocínio mais pesado. Nada vai para terceiros sem escolha explícita da pessoa.
+1. **Numbers come from calculation, never from the language model.** Math and statistics calculate; ML models estimate with declared uncertainty; the LLM only narrates, answers and organizes. Every LLM answer is checked against the facts it received.
+2. **Isolated in layers.** The engine knows neither SwiftUI nor SwiftData. It receives an immutable snapshot of the data and returns typed results. The features only display.
+3. **Each analysis is a plugin.** It declares what data it needs, the minimum history, the version and the result type. A registry discovers, schedules, caches and ranks.
+4. **Traceable.** Every result carries its origin: method, version, parameters, data revision, confidence and the transactions that serve as evidence. This is what feeds "Como calculamos" on the screen.
+5. **Measured.** Forecasts go through backtesting with standard metrics. The choice of model is made by data, not by opinion.
+6. **Private.** Everything runs on the device by default. Apple's Private Cloud Compute is optional for heavier reasoning. Nothing goes to third parties without the person's explicit choice.
 
-## Camadas
+## Layers
 
 ```mermaid
 flowchart TB
@@ -32,67 +32,67 @@ flowchart TB
 
 ### L0 Dataset
 
-- **`LedgerSource`:** protocolo definido no motor e implementado pelo `CashlyData`, que entrega um `LedgerSnapshot` por revisão.
-- **`LedgerSnapshot`:** fatos normalizados e imutáveis.
-  - **Lançamentos:** um por parcela e por mês de competência, em centavos com sinal, com categoria, tags, status, parte de cada participante, índice da parcela e a transação de origem.
-  - **Orçamentos** e **calendário**: dias úteis, feriados nacionais e datas de pagamento típicas.
-- **Atualização incremental:** o retrato é refeito só quando o `datasetRevision` muda, e as séries são atualizadas por diferença. Isso substitui a releitura completa do mês que o backlog aponta como gargalo.
+- **`LedgerSource`:** protocol defined in the engine and implemented by `CashlyData`, which delivers one `LedgerSnapshot` per revision.
+- **`LedgerSnapshot`:** normalized, immutable facts.
+  - **Postings:** one per installment and per accrual month, in signed cents, with category, tags, status, each participant's share, installment index and the source transaction.
+  - **Budgets** and **calendar**: business days, national holidays and typical payment dates.
+- **Incremental update:** the snapshot is rebuilt only when `datasetRevision` changes, and the series are updated by difference. This replaces the full reread of the month that the backlog points to as a bottleneck.
 
-### L1 Séries
+### L1 Series
 
-- **`TimeSeries`:** diária, semanal ou mensal, com reamostragem e calendário.
-- **Cubo de agregação:** pessoa × categoria × tag × estabelecimento × mês.
-- **Atributos para modelos:**
-  - defasagens e médias móveis;
-  - dia do mês e dia útil;
-  - semana do pagamento;
-  - mês com 13º salário, IPVA, IPTU e material escolar (sazonalidade brasileira de janeiro a março e de novembro a dezembro).
+- **`TimeSeries`:** daily, weekly or monthly, with resampling and calendar.
+- **Aggregation cube:** person × category × tag × merchant × month.
+- **Features for models:**
+  - lags and moving averages;
+  - day of month and business day;
+  - payday week;
+  - months with the 13th-month salary, IPVA, IPTU and school supplies (Brazilian seasonality from January to March and from November to December).
 
-### L2 Matemática (`FinancialMath`, `Statistics`)
+### L2 Math (`FinancialMath`, `Statistics`)
 
-- **Valor do dinheiro no tempo:** VP, VF, PMT, VPL e TIR (Newton com bissecção de segurança). Conversão de taxas (a.m. ↔ a.a., nominal ↔ efetiva).
-- **Parcelamentos:**
-  - tabelas Price e SAC;
-  - **CET** de uma compra parcelada;
-  - **custo implícito do "parcelado sem juros"** quando há desconto à vista;
-  - comparação com o rendimento do dinheiro parado (CDI informado).
-- **Inflação:** valores reais × nominais pelo IPCA, para comparar anos diferentes de forma justa.
-- **Estatística robusta:**
-  - mediana, MAD e quantis;
-  - média móvel exponencial;
-  - algoritmo de Welford para atualização incremental;
-  - bootstrap para intervalos.
-- **Desempenho:** vetores com Accelerate (`vDSP`), para rodar anos de histórico em milissegundos.
+- **Time value of money:** PV, FV, PMT, NPV and IRR (Newton with a bisection safeguard). Rate conversion (monthly ↔ yearly, nominal ↔ effective).
+- **Installment plans:**
+  - Price and SAC tables;
+  - **CET** (total effective cost) of an installment purchase;
+  - **implicit cost of "installments with no interest"** when there is a cash discount;
+  - comparison with the yield of idle money (CDI as entered).
+- **Inflation:** real × nominal values by IPCA, to compare different years fairly.
+- **Robust statistics:**
+  - median, MAD and quantiles;
+  - exponential moving average;
+  - Welford's algorithm for incremental updates;
+  - bootstrap for intervals.
+- **Performance:** vectors with Accelerate (`vDSP`), to run years of history in milliseconds.
 
-### L3 Modelos
+### L3 Models
 
-**Previsão (`Forecaster`):**
-- Modelos: ingênuo, ingênuo sazonal, média robusta, ETS/Holt-Winters amortecido e **Croston**, este para categorias de gasto esporádico (médico, manutenção) em que a média engana.
-- **Seleção automática:** cada série escolhe o modelo pelo backtest. O ensemble pondera pelo erro.
-- **Saída:** valor central e intervalo (p10–p90). A cobertura do intervalo é medida.
+**Forecasting (`Forecaster`):**
+- Models: naive, seasonal naive, robust mean, damped ETS/Holt-Winters and **Croston**, the latter for sporadic spending categories (medical, maintenance) where the mean misleads.
+- **Automatic selection:** each series picks its model by backtest. The ensemble weights by error.
+- **Output:** central value and interval (p10–p90). The interval coverage is measured.
 
-**Detecção:**
-- **Valores atípicos:** z-score robusto pela mediana e MAD.
-- **Mudança de patamar:** CUSUM. Exemplo: "desde julho seus gastos com transporte subiram de patamar".
-- **Recorrências e assinaturas:** periodicidade mais similaridade de descrição.
-- **Deriva por categoria.**
+**Detection:**
+- **Outliers:** robust z-score by median and MAD.
+- **Level shift:** CUSUM. Example: "since July your transport spending has moved to a higher level".
+- **Recurrences and subscriptions:** periodicity plus description similarity.
+- **Drift by category.**
 
-**Simulação:**
-- **Monte Carlo do fluxo de caixa:** chance de fechar o mês no vermelho e data provável de atingir uma meta.
-- **Plano de dívidas** (avalanche × bola de neve).
-- **Cenários "e se".**
+**Simulation:**
+- **Monte Carlo of cash flow:** chance of ending the month in the red and the likely date of reaching a goal.
+- **Debt plan** (avalanche × snowball).
+- **"What if" scenarios.**
 
-**Prescrição:**
-- orçamento sugerido por quantil do histórico;
-- cortes com maior efeito e menor esforço;
-- realocação entre categorias.
+**Prescription:**
+- budget suggested by quantile of the history;
+- cuts with the greatest effect and least effort;
+- reallocation between categories.
 
-**ML no aparelho (`CashlyAnalyticsML`, implementando protocolos do L3):**
-- **Modelo global de previsão:** `MLBoostedTreeRegressor` (Create ML, roda no iPhone) treinado com os atributos do L1 de todas as categorias da pessoa. Entra no ensemble só quando vence o backtest.
-- **Texto e estabelecimentos:** embeddings de frase do NaturalLanguage (`NLEmbedding.sentenceEmbedding`, que vem no sistema; o `NLContextualEmbedding` pede download de recursos e devolve vetores por token) para agrupar descrições parecidas ("NETFLIX.COM", "Netflix *123") e sugerir categoria por vizinhos próximos. Substitui o Naive Bayes atual quando medir melhor.
-- **Modelos pré-treinados (Core ML):** um classificador de descrição → categoria treinado fora do aparelho com dados sintéticos e públicos brasileiros, personalizado no aparelho pelos vizinhos da própria pessoa.
+**On-device ML (`CashlyAnalyticsML`, implementing L3 protocols):**
+- **Global forecasting model:** `MLBoostedTreeRegressor` (Create ML, runs on the iPhone) trained with the L1 features of all of the person's categories. It joins the ensemble only when it wins the backtest.
+- **Text and merchants:** NaturalLanguage sentence embeddings (`NLEmbedding.sentenceEmbedding`, which ships with the system; `NLContextualEmbedding` needs a resource download and returns per-token vectors) to group similar descriptions ("NETFLIX.COM", "Netflix *123") and suggest a category by nearest neighbors. Replaces the current Naive Bayes when it measures better.
+- **Pretrained models (Core ML):** a description → category classifier trained off the device with synthetic and public Brazilian data, personalized on the device by the person's own neighbors.
 
-### L4 Motor
+### L4 Engine
 
 ```swift
 protocol Analysis: Sendable {
@@ -104,40 +104,40 @@ protocol Analysis: Sendable {
 }
 ```
 
-- **`AnalysisContext`:** dá acesso ao retrato, às séries, aos modelos e aos resultados de outras análises declaradas como dependência. O motor monta um grafo e roda na ordem.
-- **Tipos de saída:**
-  - `Metric`: número com unidade e comparação;
-  - `Forecast`: série com intervalo;
-  - `Finding`: um fato relevante;
-  - `Recommendation`: uma ação com impacto estimado;
-  - `Series`: para gráficos.
-  - Todos carregam `Provenance` (método, versão, parâmetros, revisão, confiança, evidências).
-- **Agenda:** roda quando os dados mudam (com espera curta) e com prioridade por superfície visível. O pesado (re-treino, backtest) vai para `BGProcessingTask`. Tudo é cancelável e guardado em cache por revisão.
-- **Ranqueamento:** impacto em reais × urgência × confiança × novidade × retorno da pessoa (dispensou, achou útil).
-- **Classes de análise:** descritiva (o que aconteceu), diagnóstica (por quê, como a decomposição da variação em preço × quantidade e contribuição por categoria), preditiva (o que vem) e prescritiva (o que fazer).
+- **`AnalysisContext`:** gives access to the snapshot, the series, the models and the results of other analyses declared as dependencies. The engine builds a graph and runs in order.
+- **Output types:**
+  - `Metric`: number with unit and comparison;
+  - `Forecast`: series with interval;
+  - `Finding`: one relevant fact;
+  - `Recommendation`: an action with estimated impact;
+  - `Series`: for charts.
+  - All carry `Provenance` (method, version, parameters, revision, confidence, evidence).
+- **Schedule:** runs when the data changes (with a short delay) and with priority for the visible surface. Heavy work (retraining, backtest) goes to `BGProcessingTask`. Everything is cancelable and cached by revision.
+- **Ranking:** impact in reais × urgency × confidence × novelty × the person's feedback (dismissed, found useful).
+- **Analysis classes:** descriptive (what happened), diagnostic (why, such as decomposing the variation into price × quantity and contribution by category), predictive (what comes next) and prescriptive (what to do).
 
-### L5 Modelos de linguagem (`CashlyAnalyticsAI`)
+### L5 Language models (`CashlyAnalyticsAI`)
 
-Usa o Foundation Models do iOS 27 pelo protocolo `LanguageModel`, o que permite trocar o provedor sem mudar o resto:
+Uses Foundation Models on iOS 27 through the `LanguageModel` protocol, which allows swapping the provider without changing the rest:
 
-| Provedor | Quando | Plano |
+| Provider | When | Plan |
 | --- | --- | --- |
-| `SystemLanguageModel` (no aparelho) | Narração de insights, texto livre → transação, respostas curtas | Pro |
-| `PrivateCloudComputeLanguageModel` | Perguntas que pedem mais raciocínio ou contexto, como o relatório mensal | Pro |
-| Modelo em servidor (ex.: Claude) | Só se a pessoa ligar, com aviso de que os dados saem do aparelho; exige backend | Decisão pendente |
+| `SystemLanguageModel` (on the device) | Insight narration, free text → transaction, short answers | Pro |
+| `PrivateCloudComputeLanguageModel` | Questions that need more reasoning or context, such as the monthly report | Pro |
+| Server model (e.g. Claude) | Only if the person turns it on, with a notice that the data leaves the device; needs a backend | Decision pending |
 
-- **Narrador:** recebe `Finding`s e `Metric`s e devolve texto por geração guiada (`@Generable`). Cada número citado é validado contra a entrada; se não bater, o texto é descartado e entra um modelo de frase pronto.
-- **Assistente "Pergunte ao Cashly":**
-  - ferramentas (`Tool`) que chamam o motor: totais, séries, previsões, transações por filtro e simulações;
-  - modo de chamada de ferramentas controlado (`ToolCallingMode`);
-  - as respostas citam as evidências.
-- **Entrada e documentos:** texto livre → transação estruturada; comprovante por imagem com `OCRTool`.
-- **Avaliação:**
-  - conjunto de perguntas com respostas esperadas, rodando no `CashlyAudit`;
-  - repetir a cada versão do iOS, porque o modelo do sistema muda com as atualizações;
-  - medição de tokens e latência com o instrumento do Xcode.
+- **Narrator:** receives `Finding`s and `Metric`s and returns text by guided generation (`@Generable`). Each number cited is validated against the input; if it does not match, the text is discarded and a ready-made sentence template is used.
+- **"Pergunte ao Cashly" assistant:**
+  - tools (`Tool`) that call the engine: totals, series, forecasts, transactions by filter and simulations;
+  - controlled tool-calling mode (`ToolCallingMode`);
+  - the answers cite the evidence.
+- **Input and documents:** free text → structured transaction; receipt by image with `OCRTool`.
+- **Evaluation:**
+  - set of questions with expected answers, running in `CashlyAudit`;
+  - repeat at every iOS version, because the system model changes with updates;
+  - token and latency measurement with the Xcode instrument.
 
-## Estrutura de código
+## Code structure
 
 ```
 CashlyAnalytics/          sem UI, sem SwiftData, sem frameworks de ML
@@ -154,74 +154,74 @@ CashlyAnalyticsAI/        Foundation Models: Narrator, Assistant, Tools, Evaluat
 FeatureInsights/          destaques, detalhe com "Como calculamos", assistente
 ```
 
-- **Dependências:** `Domain` ← `Analytics` ← (`AnalyticsML`, `AnalyticsAI`) ← `FeatureInsights`. O `CashlyData` implementa o `LedgerSource`.
-- **Componentes compartilhados:** um `InsightsModel` no `FeatureCore` serve os componentes que outras features usam (aviso no editor, cartão no Início), sem uma feature importar outra.
+- **Dependencies:** `Domain` ← `Analytics` ← (`AnalyticsML`, `AnalyticsAI`) ← `FeatureInsights`. `CashlyData` implements `LedgerSource`.
+- **Shared components:** an `InsightsModel` in `FeatureCore` serves the components that other features use (notice in the editor, card on Início), without one feature importing another.
 
-## Qualidade
+## Quality
 
-- **Personas sintéticas no `CashlyMock`:** assalariado, autônomo com renda irregular, família com parcelamentos, estudante, aposentado. São 3 a 5 anos de dados com sazonalidade brasileira, usados em testes e no backtest.
-- **Testes de propriedade na matemática.** Exemplos: VPL na TIR é zero; soma das parcelas SAC igual ao principal mais juros; a reamostragem preserva totais.
-- **Backtest no `CashlyAudit`:** `analytics backtest` reporta MAE, MASE e cobertura dos intervalos por persona e por modelo. O CI falha se uma mudança piorar as métricas além de uma margem.
-- **Orçamento de desempenho:** rodar o conjunto padrão de análises em 5 anos de dados abaixo de um limite medido no `benchmark`.
-- **Partida a frio:**
-  - com pouco histórico, usar regras e informações certas (parcelas, recorrências marcadas);
-  - mostrar "ainda aprendendo" em vez de inventar;
-  - a confiança cresce com os dados.
+- **Synthetic personas in `CashlyMock`:** salaried worker, self-employed with irregular income, family with installment plans, student, retiree. That is 3 to 5 years of data with Brazilian seasonality, used in tests and in the backtest.
+- **Property tests on the math.** Examples: NPV at the IRR is zero; the sum of SAC installments equals principal plus interest; resampling preserves totals.
+- **Backtest in `CashlyAudit`:** `analytics backtest` reports MAE, MASE and interval coverage by persona and by model. CI fails if a change worsens the metrics beyond a margin.
+- **Performance budget:** run the default set of analyses on 5 years of data under a limit measured in `benchmark`.
+- **Cold start:**
+  - with little history, use rules and certain information (installments, marked recurrences);
+  - show "ainda aprendendo" instead of making things up;
+  - confidence grows with the data.
 
-## Dados que valem a pena guardar
+## Data worth keeping
 
-1. **Vencimento e data de pagamento** separados da data da compra (competência, no backlog). Permitem fluxo de caixa e atrasos reais.
-2. **Recorrência marcada pela pessoa**, para completar a detecção automática.
-3. **Estabelecimento normalizado**, separado da descrição livre. Vem do Wallet, do comprovante e do assistente.
-4. **Data de criação do registro**, para medir hábito sem depender da data da compra.
-5. **Retorno sobre insights** (dispensado, útil), guardado localmente para o ranqueamento.
+1. **Due date and payment date** separate from the purchase date (accrual, in the backlog). They allow real cash flow and late payments.
+2. **Recurrence marked by the person**, to complete automatic detection.
+3. **Normalized merchant**, separate from the free description. Comes from Wallet, the receipt and the assistant.
+4. **Record creation date**, to measure habit without depending on the purchase date.
+5. **Feedback on insights** (dismissed, useful), stored locally for the ranking.
 
-## Primeiras análises
+## First analyses
 
-| Análise | Classe | Base |
+| Analysis | Class | Basis |
 | --- | --- | --- |
-| Compromissos de parcelas nos próximos meses | Preditiva (certa) | Lançamentos |
-| Ritmo do mês e fechamento projetado | Preditiva | Série diária + curva típica do mês |
-| Quanto posso gastar por dia | Prescritiva | Orçamento restante ÷ dias, menos recorrências por vir |
-| Categoria fora do padrão | Diagnóstica | Média robusta + z-score |
-| Comparação no mesmo ponto do mês | Descritiva | Série diária |
-| Assinaturas e recorrências | Descritiva | Recorrência + embeddings |
-| Previsão por categoria com faixa | Preditiva | Ensemble + backtest |
-| Orçamento sugerido | Prescritiva | Quantis da previsão |
-| Custo real do parcelamento (CET) | Diagnóstica | TVM + CDI |
-| Risco de fechar no vermelho | Preditiva | Monte Carlo |
-| Decomposição da variação do mês | Diagnóstica | Contribuição por categoria |
+| Installment commitments in the coming months | Predictive (certain) | Postings |
+| Pace of the month and projected close | Predictive | Daily series + typical curve of the month |
+| How much I can spend per day | Prescriptive | Remaining budget ÷ days, minus upcoming recurrences |
+| Category out of pattern | Diagnostic | Robust mean + z-score |
+| Comparison at the same point of the month | Descriptive | Daily series |
+| Subscriptions and recurrences | Descriptive | Recurrence + embeddings |
+| Forecast by category with a range | Predictive | Ensemble + backtest |
+| Suggested budget | Prescriptive | Forecast quantiles |
+| Real cost of the installment plan (CET) | Diagnostic | TVM + CDI |
+| Risk of ending in the red | Predictive | Monte Carlo |
+| Decomposition of the month's variation | Diagnostic | Contribution by category |
 
-## Início organizado por perguntas
+## Início organized by questions
 
-Em 16/10/2026 o Início passou a responder a quatro perguntas, e a inteligência foi replanejada em etapas I1 a I6. Até então o motor tinha cinco análises de conta direta, só sobre quanto se gastou em relação ao plano, e uma inteligência paralela (médias e Naive Bayes com treino manual) fora dele.
+On 2026-10-16 Início started answering four questions, and the intelligence was replanned in stages I1 to I6. Until then the engine had five direct-calculation analyses, only about how much was spent against the plan, and a parallel intelligence (means and Naive Bayes with manual training) outside it.
 
-| Bloco | O que responde | Etapa |
+| Block | What it answers | Stage |
 | --- | --- | --- |
-| Resumo do Cashly | duas ou três frases e uma ação, narradas a partir dos fatos do mês (Pro) | I5 |
-| Como está o mês | resumo, previsão, disponível e saúde | já existe |
-| Para onde vai o dinheiro | variação por frequência × valor, estabelecimentos, pequenos gastos que somam, dia da semana | I2 |
-| Onde dá para economizar | cobranças recorrentes com custo anual e orçamentos para criar; a volta ao padrão continua como recomendação do Fora do padrão | I3 |
-| O que vem aí | parcelas, quanto fica livre quando terminam e risco de fechar no vermelho | I3 e I4 |
+| Resumo do Cashly | two or three sentences and one action, narrated from the month's facts (Pro) | I5 |
+| Como está o mês | summary, forecast, available and health | already exists |
+| Para onde vai o dinheiro | variation by frequency × amount, merchants, small purchases that add up, day of the week | I2 |
+| Onde dá para economizar | recurring charges with yearly cost and budgets to create; the return to the usual level stays as a recommendation of Fora do padrão | I3 |
+| O que vem aí | installments, how much is freed when they end and risk of ending in the red | I3 and I4 |
 
-### Fatos, recomendações e ranqueamento
+### Facts, recommendations and ranking
 
-- **`Finding`:** um fato relevante de uma análise, com assunto (categoria, estabelecimento), tema (`month`, `spending`, `saving`, `upcoming`), impacto mensal em centavos, confiança e evidências. Pode trazer uma `Recommendation` com a economia mensal estimada.
-- **`InsightRanking`:** ordena os fatos por impacto × confiança × retorno da pessoa. Usado onde a pessoa dá retorno (Fora do padrão e, na I3, Onde dá para economizar); as seções descritivas da I2 mostram os fatos na ordem da própria análise.
-- **`InsightFeedback`:** a pessoa marca um fato como esperado neste mês e ele some até o mês seguinte. Fica só no aparelho, por perfil. Nas sugestões de economia, "Manter" (cobrança recorrente) e "Não sugerir" (orçamento para criar) escondem a sugestão de vez (`dismissed`).
-- **Sugestões sem treino (`Suggestions`):** valor de orçamento pelo `BudgetRule` (mediana dos meses com gasto entre os seis meses do calendário anteriores, arredondada para cima à dezena) e categoria pela descrição (Naive Bayes), calculados do retrato na hora. O treino manual, a tela Ajustes › Inteligência e a previsão por etiqueta (que nada usava) saíram; as sugestões continuam atrás da flag `intelligence`.
+- **`Finding`:** one relevant fact from an analysis, with a subject (category, merchant), theme (`month`, `spending`, `saving`, `upcoming`), monthly impact in cents, confidence and evidence. It may carry a `Recommendation` with the estimated monthly saving.
+- **`InsightRanking`:** orders the facts by impact × confidence × the person's feedback. Used where the person gives feedback (Fora do padrão and, in I3, Onde dá para economizar); the descriptive sections of I2 show the facts in the order of the analysis itself.
+- **`InsightFeedback`:** the person marks a fact as expected this month and it disappears until the next month. Kept only on the device, per profile. In the saving suggestions, "Manter" (recurring charge) and "Não sugerir" (budget to create) hide the suggestion for good (`dismissed`).
+- **Suggestions without training (`Suggestions`):** budget value by `BudgetRule` (median of the months with spending among the six calendar months before, rounded up to the ten) and category by description (Naive Bayes), calculated from the snapshot on the spot. The manual training, the Ajustes › Inteligência screen and the forecast by tag (which nothing used) are gone; the suggestions remain behind the `intelligence` flag.
 
-## Fases
+## Phases
 
-| Fase | Entrega |
+| Phase | Delivery |
 | --- | --- |
-| A. Fundação (feita) | `CashlyAnalytics` com dataset, séries, matemática, motor e origem; `LedgerSource` no `CashlyData`; três análises certas (parcelas, ritmo, quanto posso gastar) |
-| A+. Início (feita) | Comparação no mesmo ponto do mês e categorias fora do padrão; seções Este mês, Comparado aos outros meses, Fora do padrão e Próximos meses no Início |
-| I1. Fatos e ranqueamento (feita) | `Finding`, `Recommendation`, `InsightRanking` e `InsightFeedback`; análises atuais emitem fatos; "Esperado neste mês" no Fora do padrão; sugestões calculadas do retrato no lugar do serviço treinado |
-| I2. Para onde vai o dinheiro (feita) | `SpendingDrivers` (frequência × valor), `TopMerchants`, `SmallPurchases`, `WeekdayPattern`; seções O que mudou, Compras que se repetem, Compras pequenas e Por dia da semana no Início |
-| I3. Onde economizar (feita) | `RecurringCharges` (assinaturas e contas fixas com custo anual), `SuggestedBudgets`, `EndingInstallments`; seções Cobranças recorrentes e Orçamentos para criar, e "Livre a partir de" em Próximos meses; "Manter" e "Não sugerir" escondem a sugestão de vez |
-| I4. Modelos (feita) | `Forecaster` (ingênuo, sazonal, mediana, suavização exponencial e Croston, escolhidos por backtest com faixa p10–p90) e `NextMonthForecast` em Próximos meses; `OverPlanRisk` (Monte Carlo com gerador semeado) na Previsão do mês; `CashlyAnalyticsML` com `EmbeddingClassifier` (embeddings de frase do NaturalLanguage) disputando com o Naive Bayes pela precisão nos dados da própria pessoa |
-| I5. Narração (feita) | `CashlyAnalyticsAI`: Resumo do Cashly no topo do Início, escrito no aparelho pelo `SystemLanguageModel` com `@Generable` a partir dos fatos que as seções mostram, sem números; cada frase precisa citar o nome do fato e aparece sob o nome da seção de onde ele vem. Qualquer dígito, símbolo de moeda, percentual ou fato inexistente descarta o texto, e a seção some. O resumo semanal por notificação foi para o backlog |
-| I6. Pergunte ao Cashly | assistente com `Tool`s do motor no Private Cloud Compute; comprovante por imagem |
+| A. Foundation (done) | `CashlyAnalytics` with dataset, series, math, engine and provenance; `LedgerSource` in `CashlyData`; three certain analyses (installments, pace, how much I can spend) |
+| A+. Início (done) | Comparison at the same point of the month and categories out of pattern; sections Este mês, Comparado aos outros meses, Fora do padrão and Próximos meses on Início |
+| I1. Facts and ranking (done) | `Finding`, `Recommendation`, `InsightRanking` and `InsightFeedback`; current analyses emit facts; "Esperado neste mês" in Fora do padrão; suggestions calculated from the snapshot in place of the trained service |
+| I2. Where the money goes (done) | `SpendingDrivers` (frequency × amount), `TopMerchants`, `SmallPurchases`, `WeekdayPattern`; sections O que mudou, Compras que se repetem, Compras pequenas and Por dia da semana on Início |
+| I3. Where to save (done) | `RecurringCharges` (subscriptions and fixed bills with yearly cost), `SuggestedBudgets`, `EndingInstallments`; sections Cobranças recorrentes and Orçamentos para criar, and "Livre a partir de" in Próximos meses; "Manter" and "Não sugerir" hide the suggestion for good |
+| I4. Models (done) | `Forecaster` (naive, seasonal, median, exponential smoothing and Croston, chosen by backtest with a p10–p90 range) and `NextMonthForecast` in Próximos meses; `OverPlanRisk` (Monte Carlo with a seeded generator) in the month's Previsão; `CashlyAnalyticsML` with `EmbeddingClassifier` (NaturalLanguage sentence embeddings) competing with Naive Bayes on accuracy on the person's own data |
+| I5. Narration (done) | `CashlyAnalyticsAI`: Resumo do Cashly at the top of Início, written on the device by `SystemLanguageModel` with `@Generable` from the facts the sections show, without numbers; each sentence must cite the fact's name and appears under the name of the section it comes from. Any digit, currency symbol, percentage or nonexistent fact discards the text, and the section disappears. The weekly summary by notification went to the backlog |
+| I6. Pergunte ao Cashly | assistant with engine `Tool`s on Private Cloud Compute; receipt by image |
 
-As fases B a G anteriores foram redistribuídas: previsão e ML em I4, detecção em I2 e I3, matemática aplicada em I3 e I4, linguagem em I5 e I6, interface em cada etapa.
+Phases B to G from before were redistributed: forecasting and ML in I4, detection in I2 and I3, applied math in I3 and I4, language in I5 and I6, interface in each stage.

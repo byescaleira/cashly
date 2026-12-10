@@ -1,10 +1,10 @@
-# Validação
+# Validation
 
-Como verificar o Cashly, do automático ao que depende de aparelhos e dados reais.
+How to verify Cashly, from the automatic checks to what depends on real devices and data.
 
-## Automático
+## Automatic
 
-Rode antes de cada commit; o Xcode Cloud repete os mesmos passos (ver [architecture.md](architecture.md#integração-contínua)).
+Run before each commit; Xcode Cloud repeats the same steps (see [architecture.md](architecture.md#continuous-integration)).
 
 ```sh
 scripts/lint.sh
@@ -13,71 +13,71 @@ scripts/test.sh
 scripts/audit.sh
 ```
 
-Para o layout em telas grandes, `scripts/ui-test.sh` roda o scheme `CashlyUITests` (padrão: iPad Pro 13", iOS 27; outro destino com `CASHLY_TEST_DESTINATION`, um teste só com `-only-testing:CashlyUITests/<Classe>/<teste>`). No fim ele exporta capturas e medidas para a pasta impressa em `Captures:`. As capturas do iPad deitado saem giradas no arquivo, mas mostram a tela inteira.
+For the layout on large screens, `scripts/ui-test.sh` runs the `CashlyUITests` scheme (default: iPad Pro 13", iOS 27; another destination with `CASHLY_TEST_DESTINATION`, a single test with `-only-testing:CashlyUITests/<Classe>/<teste>`). At the end it exports captures and measurements to the folder printed after `Captures:`. The captures of the iPad in landscape are rotated in the file, but they show the whole screen.
 
-`scripts/audit.sh` compila o `CashlyAudit` em Release e roda `check`, que falha com código 1 se qualquer verificação divergir:
+`scripts/audit.sh` builds `CashlyAudit` in Release and runs `check`, which fails with exit code 1 if any check differs:
 
-| Grupo | O que confere |
+| Group | What it checks |
 | --- | --- |
-| Migração | Banco V1 sintético aberto no schema atual: 2 usuários, 1 categoria, 1 orçamento, 1 tag, 1 transação e 1 participante; R$ 100,01 vira 10.001 centavos, rateio igual soma o original e as três parcelas do proprietário somam 5.001 centavos; a tag legada vira ID |
-| Preview | O `SampleDatabase` carrega 5 usuários e 10 transações |
-| Volume | 1.000 registros: primeira página de 50, próxima página sem repetir IDs, total do usuário em centavos, detalhe por ID, outro usuário não enxerga o registro, conflito de orçamento resolvido com um alias preservado |
+| Migration | Synthetic V1 database opened in the current schema: 2 users, 1 category, 1 budget, 1 tag, 1 transaction and 1 participant; R$ 100.01 becomes 10,001 cents, an equal split adds up to the original and the owner's three installments add up to 5,001 cents; the legacy tag becomes an ID |
+| Preview | `SampleDatabase` loads 5 users and 10 transactions |
+| Volume | 1,000 records: first page of 50, next page without repeating IDs, the user's total in cents, detail by ID, another user cannot see the record, budget conflict resolved with one alias preserved |
 
-## Compras (StoreKit)
+## Purchases (StoreKit)
 
-O `SKTestSession` só funciona num bundle de testes hospedado no app: nos testes do pacote o processo é o `com.apple.dt.xctest.tool`, o StoreKit recusa a configuração (`SKServiceErrorDomain Code=2`, "Error saving configuration file") e nenhum produto carrega (verificado no Xcode 27.0 beta 6 com iOS 27.0). Por isso os testes de compras ficam no alvo `CashlyStoreTests` (pasta `Cashly/CashlyStoreTests`, iOS, hospedado no `Cashly.app`), com o scheme compartilhado `CashlyStoreTests` e o test plan `Cashly/StoreKit.xctestplan`, que aponta para o `Cashly/Cashly/Cashly.storekit` e roda em série.
+`SKTestSession` only works in a test bundle hosted in the app: in the package tests the process is `com.apple.dt.xctest.tool`, StoreKit refuses the configuration (`SKServiceErrorDomain Code=2`, "Error saving configuration file") and no product loads (verified on Xcode 27.0 beta 6 with iOS 27.0). For that reason the purchase tests live in the `CashlyStoreTests` target (folder `Cashly/CashlyStoreTests`, iOS, hosted in `Cashly.app`), with the shared scheme `CashlyStoreTests` and the test plan `Cashly/StoreKit.xctestplan`, which points to `Cashly/Cashly/Cashly.storekit` and runs serially.
 
 ```sh
 scripts/store-test.sh
 scripts/store-test.sh -only-testing:CashlyStoreTests/StoreKitTests/Subscription
 ```
 
-Padrão: iPhone 17, iOS 27; outro destino com `CASHLY_TEST_DESTINATION`. Cada teste abre um `SKTestSession` novo (`resetToDefaultState`, `disableDialogs`, `clearTransactions`) e usa o `StoreKitClient` e o `StoreModel` reais, com banco em memória e um usuário para os créditos da Jornada.
+Default: iPhone 17, iOS 27; another destination with `CASHLY_TEST_DESTINATION`. Each test opens a new `SKTestSession` (`resetToDefaultState`, `disableDialogs`, `clearTransactions`) and uses the real `StoreKitClient` and `StoreModel`, with an in-memory database and one user for the Journey credits.
 
-| Grupo | O que confere |
+| Group | What it checks |
 | --- | --- |
-| Catálogo | Todos os `ShopItem` carregam; preço exibido, período e 7 dias grátis do Mensal e do Anual; preços da loja; centavos do `Product.price` (problema conhecido, abaixo) |
-| Assinatura | Teste grátis em cada plano e elegibilidade antes e depois (o grupo inteiro perde); renovação forçada vira pago; expirar (renovação desligada e tempo acelerado); desligar a renovação mantém o Pro; reembolso revoga; Ask to Buy pendente, aprovado e recusado; falha simulada na compra; nova tentativa de cobrança (`inBillingRetryPeriod`) e volta a pago ao resolver; carência (`inGracePeriod`) mantém o Pro; restaurar num segundo `StoreModel` |
-| Loja | Não consumível compra e continua no segundo `StoreModel`; pacote completo libera os ícones; restaurar; reembolso tira o item; consumíveis creditam a Jornada a cada compra |
-| Troca de plano | Suíte `PlanChange` (Anual no nível 1, Mensal no nível 2), conferindo `planSwitch`, `ProSubscription.scheduledPlan`, `entitlement`, `ProRule.isPro` e `proMonths` |
+| Catalog | All `ShopItem`s load; displayed price, period and 7 free days of Monthly and Annual; store prices; cents of `Product.price` (known issue, below) |
+| Subscription | Free trial on each plan and eligibility before and after (the whole group loses it); forced renewal becomes paid; expiring (renewal off and accelerated time); turning renewal off keeps Pro; refund revokes; Ask to Buy pending, approved and declined; simulated purchase failure; billing retry (`inBillingRetryPeriod`) and back to paid when resolved; grace period (`inGracePeriod`) keeps Pro; restore in a second `StoreModel` |
+| Store | A non-consumable is bought and stays in the second `StoreModel`; the full pack unlocks the icons; restore; refund removes the item; consumables credit the Journey on each purchase |
+| Plan change | `PlanChange` suite (Annual at level 1, Monthly at level 2), checking `planSwitch`, `ProSubscription.scheduledPlan`, `entitlement`, `ProRule.isPro` and `proMonths` |
 
-Casos cobertos pela `PlanChange`:
+Cases covered by `PlanChange`:
 
-- [x] upgrade Mensal → Anual imediato (`upgradeStartsAnnualRightAway`): transação nova do Anual, a do Mensal marcada `isUpgraded` e sem renovar, `entitlement` pago em toda a troca (amostrado enquanto o `switchPlan()` roda), `ProRule.isPro` verdadeiro e a troca seguinte oferece o Mensal;
-- [x] downgrade Anual → Mensal só na renovação (`downgradeWaitsForTheRenewal`): nenhuma transação nova, Anual pago até a mesma data, `scheduledPlan == .proMonthly`, sem `planSwitch` e "Switches to Monthly on …"; na renovação forçada vem o Mensal pago, que oferece o Anual;
-- [x] voltar ao plano original antes da renovação cancela o downgrade (`buyingTheCurrentPlanAgainCancelsTheDowngrade`): comprar o Anual de novo não cria transação nem cobra, zera o `scheduledPlan` e a renovação seguinte continua Anual;
-- [x] trocar de plano não devolve o teste grátis (`switchingNeverGivesTheTrialBack`, nos dois sentidos, e `upgradingDuringTheTrialEndsItAndStartsPaying`);
-- [x] o tempo de Pro continua contando na troca (`tenureKeepsCountingAcrossTheSwitch`, nos dois sentidos): assinatura comprada há 100 dias com `PurchaseOption.purchaseDate(_:)` dá `proMonths == 3` antes e depois;
-- [x] troca durante o teste grátis (`upgradingDuringTheTrialEndsItAndStartsPaying` e `downgradingDuringTheTrialKeepsItAndSwitchesWhenItEnds`), com as respostas em [subscription.md](subscription.md#respostas-do-storekit-testing-19102026).
+- [x] upgrade Monthly → Annual right away (`upgradeStartsAnnualRightAway`): new Annual transaction, the Monthly one marked `isUpgraded` and not renewing, `entitlement` paid throughout the switch (sampled while `switchPlan()` runs), `ProRule.isPro` true and the next switch offers Monthly;
+- [x] downgrade Annual → Monthly only at renewal (`downgradeWaitsForTheRenewal`): no new transaction, Annual paid until the same date, `scheduledPlan == .proMonthly`, no `planSwitch` and "Switches to Monthly on …"; at forced renewal the paid Monthly arrives, which offers Annual;
+- [x] going back to the original plan before renewal cancels the downgrade (`buyingTheCurrentPlanAgainCancelsTheDowngrade`): buying Annual again creates no transaction and charges nothing, clears `scheduledPlan` and the next renewal stays Annual;
+- [x] switching plans does not give the free trial back (`switchingNeverGivesTheTrialBack`, in both directions, and `upgradingDuringTheTrialEndsItAndStartsPaying`);
+- [x] Pro tenure keeps counting through the switch (`tenureKeepsCountingAcrossTheSwitch`, in both directions): a subscription bought 100 days ago with `PurchaseOption.purchaseDate(_:)` gives `proMonths == 3` before and after;
+- [x] switch during the free trial (`upgradingDuringTheTrialEndsItAndStartsPaying` and `downgradingDuringTheTrialKeepsItAndSwitchesWhenItEnds`), with the answers in [subscription.md](subscription.md#storekit-testing-answers-2026-10-19).
 
-### Workflow no Xcode Cloud
+### Workflow in Xcode Cloud
 
-Configurado em App Store Connect › Cashly › Xcode Cloud › Manage Workflows:
+Set up in App Store Connect › Cashly › Xcode Cloud › Manage Workflows:
 
-1. **Novo workflow** `StoreKit`, produto Cashly, workspace `Cashly.xcworkspace`.
-2. **Environment**: Xcode mais recente (27.x) e macOS mais recente. Se os testes falharem todos com `SKInternalErrorDomain Code=3`, fixar uma versão do Xcode e do simulador em que o StoreKit Testing funcione (ver limitações abaixo).
+1. **New workflow** `StoreKit`, product Cashly, workspace `Cashly.xcworkspace`.
+2. **Environment**: latest Xcode (27.x) and latest macOS. If all the tests fail with `SKInternalErrorDomain Code=3`, pin an Xcode and simulator version where StoreKit Testing works (see the limitations below).
 3. **Start Conditions**:
-   - Pull Request Changes para `development` e `main`, com **Files and Folders** restrito a `CashlyKit/Sources/FeatureStore/`, `CashlyKit/Sources/CashlyDomain/Store/`, `Cashly/Cashly/Cashly.storekit`, `Cashly/CashlyStoreTests/` e `Cashly/StoreKit.xctestplan`.
-   - Branch Changes em `development` com o mesmo filtro.
-   - Scheduled: semanal, na `development`, para pegar mudanças do Xcode e do simulador.
-4. **Action Test**: plataforma iOS, scheme `CashlyStoreTests`, test plan `StoreKit`, destino iOS Simulator › iPhone 17 (Recommended Simulators ou o iOS 27 fixo), Required to pass.
-5. Sem Archive nem Post-Actions; notificação por email só em falha.
+   - Pull Request Changes to `development` and `main`, with **Files and Folders** restricted to `CashlyKit/Sources/FeatureStore/`, `CashlyKit/Sources/CashlyDomain/Store/`, `Cashly/Cashly/Cashly.storekit`, `Cashly/CashlyStoreTests/` and `Cashly/StoreKit.xctestplan`.
+   - Branch Changes on `development` with the same filter.
+   - Scheduled: weekly, on `development`, to catch Xcode and simulator changes.
+4. **Action Test**: iOS platform, scheme `CashlyStoreTests`, test plan `StoreKit`, destination iOS Simulator › iPhone 17 (Recommended Simulators or pinned iOS 27), Required to pass.
+5. No Archive or Post-Actions; email notification only on failure.
 
-O `ci_scripts/ci_pre_xcodebuild.sh` não roda lint nem audit no scheme `CashlyStoreTests` (o workflow principal já roda).
+`ci_scripts/ci_pre_xcodebuild.sh` does not run lint or audit on the `CashlyStoreTests` scheme (the main workflow already does).
 
-### Limitações
+### Limitations
 
-- O Xcode Cloud só simula o StoreKit local: não toca no sandbox nem no App Store Connect. Preços, períodos e ofertas vêm do `Cashly.storekit`; divergência entre o arquivo e o App Store Connect só aparece no sandbox ([subscription-sandbox.md](subscription-sandbox.md)).
-- Comportamentos do StoreKit Testing no Xcode 27.0 beta 6 com iOS 27.0, marcados com `withKnownIssue` intermitente (o teste continua passando quando a Apple corrigir):
-  - `Product.price` perde os centavos com a vitrine BRA/pt_BR (14,90 vira 14), embora o `displayPrice` venha certo. Só afeta o preço por mês e a economia do paywall no StoreKit local.
-  - Em nova tentativa de cobrança sem carência, a renovação que falhou continua em `Transaction.currentEntitlements`, então o `StoreModel` mantém o Pro. Na produção a Apple tira a assinatura de `currentEntitlements` nesse estado.
-- `expireSubscription(productIdentifier:)` muda a transação do `SKTestSession` mas não chega ao `Transaction.currentEntitlements`; o teste de expirar desliga a renovação e acelera o tempo (`timeRate = .oneRenewalEveryTwoSeconds`). Os testes também não dependem de `Transaction.updates`: depois de cada ação do `SKTestSession` chamam `refresh()` até o estado mudar, por até 10 s.
-- Renovação com tempo acelerado (`oneRenewalEveryTenSeconds`, `oneRenewalEveryTwoSeconds`) chega atrasada ou não chega: a transação nova aparece de 3,5 a 10 s depois da expiração (com a data de compra recuada para a expiração), e às vezes a assinatura fica expirada com `willAutoRenew == false`. Mudar o `timeRate` depois da compra não acelera a assinatura. Por isso a `PlanChange` usa `forceRenewalOfSubscription` e `purchaseDate(_:)`, nunca tempo acelerado. Na execução seguinte a uma sessão com tempo acelerado, o primeiro teste pode travar uns 150 s com `SKServiceErrorDomain Code=2` (`Error finishing transaction`).
-- `clearTransactions()` demora a devolver a elegibilidade ao teste grátis; o `StoreKitFixture` espera os dois planos ficarem elegíveis (até 5 s) antes de cada teste.
-- Há relatos de StoreKit Testing quebrado em outras combinações (Xcode 26.5 com iOS 26.5: `SKInternalErrorDomain Code=3` em tudo). Se o Xcode Cloud mudar de versão e todos os testes falharem assim, fixar o Xcode e o simulador no workflow.
-- Não dá para simular a folha da Apple (cancelar pelo usuário), mensagens de cobrança, Family Sharing nem a troca de aparelho de verdade.
+- Xcode Cloud only simulates local StoreKit: it does not touch the sandbox or App Store Connect. Prices, periods and offers come from `Cashly.storekit`; a difference between the file and App Store Connect only shows up in the sandbox ([subscription-sandbox.md](subscription-sandbox.md)).
+- StoreKit Testing behaviors on Xcode 27.0 beta 6 with iOS 27.0, marked with an intermittent `withKnownIssue` (the test keeps passing when Apple fixes it):
+  - `Product.price` loses the cents with the BRA/pt_BR storefront (14.90 becomes 14), although `displayPrice` comes out right. It only affects the price per month and the savings on the paywall in local StoreKit.
+  - On a billing retry without grace period, the failed renewal stays in `Transaction.currentEntitlements`, so `StoreModel` keeps Pro. In production Apple removes the subscription from `currentEntitlements` in this state.
+- `expireSubscription(productIdentifier:)` changes the `SKTestSession` transaction but does not reach `Transaction.currentEntitlements`; the expiring test turns renewal off and accelerates time (`timeRate = .oneRenewalEveryTwoSeconds`). The tests also do not depend on `Transaction.updates`: after each `SKTestSession` action they call `refresh()` until the state changes, for up to 10 s.
+- Renewal with accelerated time (`oneRenewalEveryTenSeconds`, `oneRenewalEveryTwoSeconds`) arrives late or not at all: the new transaction appears 3.5 to 10 s after the expiration (with the purchase date moved back to the expiration), and sometimes the subscription stays expired with `willAutoRenew == false`. Changing `timeRate` after the purchase does not speed up the subscription. For that reason `PlanChange` uses `forceRenewalOfSubscription` and `purchaseDate(_:)`, never accelerated time. On the run after a session with accelerated time, the first test may hang for about 150 s with `SKServiceErrorDomain Code=2` (`Error finishing transaction`).
+- `clearTransactions()` is slow to give free trial eligibility back; `StoreKitFixture` waits for both plans to become eligible (up to 5 s) before each test.
+- There are reports of StoreKit Testing broken on other combinations (Xcode 26.5 with iOS 26.5: `SKInternalErrorDomain Code=3` on everything). If Xcode Cloud changes version and all the tests fail like this, pin Xcode and the simulator in the workflow.
+- It is not possible to simulate Apple's sheet (cancel by the user), billing messages, Family Sharing or a real device change.
 
-## Diagnóstico manual
+## Manual diagnostics
 
 ```sh
 swift build -c release --package-path CashlyKit --product CashlyAudit
@@ -88,14 +88,14 @@ CashlyKit/.build/release/CashlyAudit benchmark 10000
 CashlyKit/.build/release/CashlyAudit profile <pasta do benchmark>/benchmark.store
 ```
 
-- `audit` copia o SQLite e os arquivos WAL/SHM para uma pasta temporária antes de abrir com o schema atual; o banco original não é tocado. Feche o app antes de copiar um banco real. O relatório de um banco real pode conter IDs e totais e deve ficar local.
-- `benchmark` cria a base numa pasta temporária própria e imprime o caminho em `BENCH_STORE`; `profile` aceita só esse `benchmark.store`.
-- Os tempos são de uma execução local, sem isolamento de CPU; não são promessa de latência num iPhone. Referência anterior: 50 mil transações no mesmo mês levaram 12,1 s no resumo do período (ver [backlog.md](backlog.md)).
+- `audit` copies the SQLite and the WAL/SHM files to a temporary folder before opening them with the current schema; the original database is not touched. Close the app before copying a real database. The report of a real database may contain IDs and totals and must stay local.
+- `benchmark` creates the data in its own temporary folder and prints the path in `BENCH_STORE`; `profile` accepts only that `benchmark.store`.
+- The times come from one local run, without CPU isolation; they are not a latency promise on an iPhone. Earlier reference: 50 thousand transactions in the same month took 12.1 s in the period summary (see [backlog.md](backlog.md)).
 
-## Antes de distribuir
+## Before distributing
 
-1. **CloudKit em dois aparelhos assinados.** Offline e reconexão, referências que chegam em momentos diferentes, conflito de orçamento editado nos dois, exclusões, troca de usuários e duas janelas no iPad.
-2. **Backup.** Exportar num aparelho, apagar tudo, importar e conferir contagens e totais; importar num segundo aparelho com iCloud e ver os registros chegarem ao primeiro.
-3. **Interface.** Criar, editar e excluir em cada editor; inspector no iPad; iPhone em paisagem; app no Mac; VoiceOver e Dynamic Type nos gráficos e seletores de ícone.
+1. **CloudKit on two signed devices.** Offline and reconnection, references that arrive at different times, a budget conflict edited on both, deletions, user switching and two windows on the iPad.
+2. **Backup.** Export on one device, erase everything, import and check counts and totals; import on a second device with iCloud and see the records reach the first.
+3. **Interface.** Create, edit and delete in each editor; inspector on the iPad; iPhone in landscape; app on the Mac; VoiceOver and Dynamic Type in the charts and icon pickers.
 
-No simulador o app usa o banco local com CloudKit desligado; nos aparelhos, o container `iCloud.cashly` precisa das capabilities e da assinatura.
+In the simulator the app uses the local database with CloudKit off; on devices, the `iCloud.cashly` container needs the capabilities and the signing.

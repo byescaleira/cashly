@@ -1,191 +1,191 @@
 # Roadmap
 
-O que o Cashly pode ganhar depois da reestruturação, com a assinatura como eixo. O motor de análise dos dados (passado, presente e previsões) está em [analytics.md](analytics.md). Cada item diz o que entrega e a tecnologia; tudo faz parte do Cashly Pro. Os pré-requisitos técnicos estão no [backlog.md](backlog.md).
+What Cashly can gain after the restructuring, with the subscription as the axis. The data analysis engine (past, present and forecasts) is in [analytics.md](analytics.md). Each item says what it delivers and the technology; everything is part of Cashly Pro. The technical prerequisites are in [backlog.md](backlog.md).
 
-## Onde o app está
+## Where the app is
 
-**Já faz:**
-- **Registro:** transações com parcelas e status.
-- **Divisão:** entre participantes.
-- **Planejamento:** categorias com orçamento, tags e perfis.
-- **Relatórios:** previsão e saúde financeira (pontuação de 200 a 1.000).
-- **Busca.**
-- **Inteligência local:** sugestão de categoria (Naive Bayes) e médias.
-- **Dados:** iCloud, backup JSON/CSV e backup automático.
-- **Lembretes:** de vencimento.
-- **Ajustes:** ícones alternativos e tema.
+**Already does:**
+- **Logging:** transactions with installments and status.
+- **Splitting:** among participants.
+- **Planning:** categories with a budget, tags and profiles.
+- **Reports:** forecast and financial health (score from 200 to 1,000).
+- **Search.**
+- **Local intelligence:** category suggestion (Naive Bayes) and averages.
+- **Data:** iCloud, JSON/CSV backup and automatic backup.
+- **Reminders:** for due dates.
+- **Settings:** alternate icons and theme.
 
-**Ainda não usa:** App Intents, WidgetKit, ActivityKit, Foundation Models, LocalAuthentication nem Core Spotlight. StoreKit 2 e TipKit entraram na fase 8.
+**Does not use yet:** App Intents, WidgetKit, ActivityKit, Foundation Models, LocalAuthentication or Core Spotlight. StoreKit 2 and TipKit came in with phase 8.
 
-**Lacunas de produto:**
-- contas e cartões (com fatura);
-- recorrências (contas fixas, salário, assinaturas);
-- metas de economia;
-- acerto de contas entre participantes.
+**Product gaps:**
+- accounts and cards (with a statement);
+- recurrences (fixed bills, salary, subscriptions);
+- savings goals;
+- settling up between participants.
 
-## 1. Assinatura: Cashly Pro (principal)
+## 1. Subscription: Cashly Pro (main)
 
-### Modelo
+### Model
 
-Teste grátis e depois pago: tudo liberado no período de teste e, depois, o app exige a assinatura. Decidido em 09/10/2026. O app ainda não foi publicado, então não há usuários antigos a preservar.
+Free trial and then paid: everything unlocked during the trial and, after that, the app requires the subscription. Decided on 2026-10-09. The app has not been published yet, so there are no old users to preserve.
 
-- **Teste grátis de 7 dias:** oferta introdutória do StoreKit nos dois planos. A Apple controla a elegibilidade (uma vez por Apple ID no grupo de assinatura) e a cobrança começa sozinha no fim do teste, a menos que a pessoa cancele.
-- **Depois que expira:** os dados continuam visíveis em modo leitura, e exportar (JSON e CSV) segue liberado. Registrar, editar e os recursos avançados pedem a assinatura. Prender os dados da pessoa gera avaliação ruim e risco na revisão.
-- **Sem limite artificial durante o teste:** a pessoa vê o app inteiro, inclusive IA, widgets e relatórios.
-- **Itens da loja são à parte:** o que for comprado na loja da Jornada continua da pessoa com ou sem assinatura. Sem o Pro, a Jornada só pausa.
+- **7-day free trial:** StoreKit introductory offer on both plans. Apple controls eligibility (once per Apple ID in the subscription group) and billing starts by itself at the end of the trial, unless the person cancels.
+- **After it expires:** the data stays visible in read mode, and exporting (JSON and CSV) stays available. Logging, editing and the advanced features require the subscription. Locking in a person's data leads to bad ratings and review risk.
+- **No artificial limit during the trial:** the person sees the whole app, including AI, widgets and reports.
+- **Store items are separate:** what is bought in the Journey store stays the person's with or without a subscription. Without Pro, the Journey only pauses.
 
-### Planos
+### Plans
 
-- **Cashly Pro Mensal e Cashly Pro Anual**, no mesmo grupo de assinatura (`cashly.pro.monthly`, `cashly.pro.yearly`). O anual tem desconto equivalente de cerca de 40%.
-- **Preço:** R$ 14,90/mês e R$ 99,90/ano, ajustável depois no App Store Connect.
-- **Compartilhamento Familiar** ligado, porque finanças da casa são um uso natural.
-- **Ofertas sem servidor:**
-  - códigos de oferta para parcerias e influenciadores;
-  - ofertas de reconquista para quem cancelou, configuradas no App Store Connect.
+- **Cashly Pro Monthly and Cashly Pro Yearly**, in the same subscription group (`cashly.pro.monthly`, `cashly.pro.yearly`). The yearly has an equivalent discount of about 40%.
+- **Price:** R$ 14.90/month and R$ 99.90/year, adjustable later in App Store Connect.
+- **Family Sharing** turned on, because household finances are a natural use.
+- **Offers without a server:**
+  - offer codes for partnerships and influencers;
+  - win-back offers for those who canceled, set up in App Store Connect.
 
-### Implementação (StoreKit 2, sem servidor)
+### Implementation (StoreKit 2, no server)
 
-- **Domínio:** `Entitlement` (teste, ativo, expirado) e o protocolo `EntitlementProviding`. As features perguntam `entitlement.canWrite` e não conhecem StoreKit.
-- **Target `FeatureStore`:**
-  - `StoreModel` (`@Observable`) escuta `Transaction.updates` desde a abertura do app, lê `Transaction.currentEntitlements` e carrega os `Product`.
-  - O paywall é a `SubscriptionStoreView(groupID:)` nativa, com o cabeçalho de marketing do Cashly. Botões de restaurar e resgatar código via `.storeButton(.visible, for: .restorePurchases, .redeemCode)`, links de termos e privacidade via `.subscriptionStorePolicyDestination`.
-  - `.subscriptionStatusTask(for:)` na raiz mantém o status atualizado.
-  - Gerenciar assinatura via `.manageSubscriptionsSheet`.
-- **Bloqueio:** um modificador `.requiresPro()` nas ações de escrita mostra o paywall quando não há assinatura ativa. As telas de leitura e a exportação continuam abertas.
-- **Ajustes > Cashly Pro:** status, renovação, gerenciar, restaurar e resgatar código.
-- **Status para widgets e intents:** uma cópia só de leitura no App Group. A fonte de verdade continua sendo o StoreKit, que valida o JWS no aparelho.
-- **Testes:**
-  - arquivo `Cashly.storekit` no esquema para o simulador;
-  - `SKTestSession` (StoreKitTest) para compra, renovação, expiração e reembolso;
-  - testes do estado de assinatura (teste, ativo, expirado, reembolsado) com um provedor falso.
-- **Métricas:** pelo App Store Connect (conversão do teste grátis, retenção, cancelamentos). Sem SDK de terceiros, mantendo o selo de privacidade "Dados não coletados".
+- **Domain:** `Entitlement` (trial, active, expired) and the `EntitlementProviding` protocol. Features ask `entitlement.canWrite` and do not know StoreKit.
+- **`FeatureStore` target:**
+  - `StoreModel` (`@Observable`) listens to `Transaction.updates` from the moment the app opens, reads `Transaction.currentEntitlements` and loads the `Product`s.
+  - The paywall is the native `SubscriptionStoreView(groupID:)`, with Cashly's marketing header. Restore and redeem-code buttons via `.storeButton(.visible, for: .restorePurchases, .redeemCode)`, terms and privacy links via `.subscriptionStorePolicyDestination`.
+  - `.subscriptionStatusTask(for:)` at the root keeps the status up to date.
+  - Manage subscription via `.manageSubscriptionsSheet`.
+- **Lock:** a `.requiresPro()` modifier on the write actions shows the paywall when there is no active subscription. The read screens and the export stay open.
+- **Settings > Cashly Pro:** status, renewal, manage, restore and redeem code.
+- **Status for widgets and intents:** a read-only copy in the App Group. The source of truth stays StoreKit, which validates the JWS on the device.
+- **Tests:**
+  - `Cashly.storekit` file in the scheme for the simulator;
+  - `SKTestSession` (StoreKitTest) for purchase, renewal, expiration and refund;
+  - subscription state tests (trial, active, expired, refunded) with a fake provider.
+- **Metrics:** through App Store Connect (free-trial conversion, retention, cancellations). No third-party SDK, keeping the "Data Not Collected" privacy label.
 
-### Onde o paywall aparece
+### Where the paywall appears
 
-- **No fim do onboarding**, oferecendo o teste grátis: "Experimente 7 dias grátis".
-- **Ao abrir o app sem assinatura ativa**, depois do teste ou de um cancelamento, sobre os dados em modo leitura.
-- **Ao tentar registrar ou editar sem assinatura.**
-- **Em Ajustes > Cashly Pro**, com status, gerenciar, restaurar e resgatar código.
+- **At the end of onboarding**, offering the free trial: "Experimente 7 dias grátis".
+- **On opening the app without an active subscription**, after the trial or a cancellation, over the data in read mode.
+- **When trying to log or edit without a subscription.**
+- **In Settings > Cashly Pro**, with status, manage, restore and redeem code.
 
-### O que fica com você
+### What stays with you
 
-- **No App Store Connect:**
-  - aceitar o contrato de apps pagos e preencher dados bancários e fiscais;
-  - criar o grupo e os produtos (`cashly.pro.monthly`, `cashly.pro.yearly`) com o teste grátis e textos em pt-BR;
-  - capturar a tela do paywall para a revisão;
-  - criar testadores sandbox.
-- **No `Info.plist`:** preencher `CashlyTermsURL` e `CashlyPrivacyURL`. A diretriz 3.1.2 exige termos (EULA) e privacidade no paywall e na descrição da loja.
+- **In App Store Connect:**
+  - accept the paid apps agreement and fill in banking and tax details;
+  - create the group and the products (`cashly.pro.monthly`, `cashly.pro.yearly`) with the free trial and pt-BR texts;
+  - capture the paywall screen for review;
+  - create sandbox testers.
+- **In `Info.plist`:** fill in `CashlyTermsURL` and `CashlyPrivacyURL`. Guideline 3.1.2 requires terms (EULA) and privacy on the paywall and in the store description.
 
-## 2. Onboarding e dicas de uso
+## 2. Onboarding and usage tips
 
-- **Onboarding de 3 a 4 telas:**
-  - o que o Cashly faz;
-  - criar o perfil;
-  - escolher a moeda e as categorias sugeridas;
-  - definir o primeiro orçamento.
-  - Opção "Explorar com dados de exemplo" (o `SampleData` já existe).
-  - As permissões são pedidas no momento de uso; a de notificações, por exemplo, só ao ligar um lembrete.
-- **TipKit** (feito na fase 8.6): dicas contextuais com regras por evento (`CashlyTips.transactionSaved`, `journeyOpened`) e parâmetros, no máximo uma por dia, estado sincronizado pelo iCloud. Dicas de Siri e widgets entram com a fase 9.
-- **Ajuda no app:** perguntas frequentes locais e a tela de Novidades, que já existe.
+- **Onboarding of 3 to 4 screens:**
+  - what Cashly does;
+  - create the profile;
+  - choose the currency and the suggested categories;
+  - set the first budget.
+  - An "Explorar com dados de exemplo" option (`SampleData` already exists).
+  - Permissions are asked for at the moment of use; the notifications one, for example, only when turning on a reminder.
+- **TipKit** (done in phase 8.6): contextual tips with event rules (`CashlyTips.transactionSaved`, `journeyOpened`) and parameters, at most one per day, state synced through iCloud. Siri and widget tips come with phase 9.
+- **In-app help:** local frequently asked questions and the What's New screen, which already exists.
 
-## 3. Integrações com o sistema
+## 3. System integrations
 
-**Pré-requisitos:**
-- a composição fora da janela ("Serviços fora da janela" no backlog);
-- um App Group.
+**Prerequisites:**
+- composition outside the window ("Services outside the window" in the backlog);
+- an App Group.
 
-Os widgets leem um retrato pequeno (JSON) que o app grava no App Group a cada mudança. Isso evita mover o banco SwiftData de lugar, o que exigiria migração.
+Widgets read a small snapshot (JSON) that the app writes to the App Group on every change. This avoids moving the SwiftData database, which would require a migration.
 
-| Recurso | O que entrega | Tecnologia |
+| Feature | What it delivers | Technology |
 | --- | --- | --- |
-| Siri e Atalhos | "Adicionar gasto", "Quanto gastei este mês?", "Quanto sobra em Mercado?", "Marcar conta como paga"; aparecem no Spotlight e no app Atalhos sem configuração | App Intents, `AppShortcutsProvider`, `AppEntity` para categoria, tag e perfil |
-| Automação do Wallet | Ao pagar com Apple Pay, o Atalhos envia valor e estabelecimento para "Adicionar gasto"; o Cashly oferece o atalho pronto e um passo a passo | Automação "Transação" do Atalhos + App Intent |
-| Botão de Ação e Central de Controle | "Novo gasto" num toque | `ControlWidget` + App Intent |
-| Widgets | Saldo do mês, orçamento por categoria (`Gauge`), próximos vencimentos, botão "marcar como pago"; Tela Bloqueada, StandBy, Mac e visionOS | WidgetKit, widgets interativos |
-| Live Activities | "Fatura vence hoje" com ação de pagar; modo viagem com gasto da tag em tempo real | ActivityKit (atualização local) |
-| Notificações | Alertas de orçamento em 80% e 100%, resumo semanal, ações "Marcar paga" e "Adiar 1 dia", vencimento como Sensível ao Tempo | UserNotifications (categorias e ações) |
-| Face ID | Bloqueio opcional, modo discreto que oculta valores, desfoque no seletor de apps | LocalAuthentication |
-| Spotlight | Transações e categorias pesquisáveis no sistema | `IndexedEntity` |
-| Calendário | Vencimentos e parcelas no Calendário | EventKit (acesso só de escrita) |
-| Contatos | Escolher participantes dos Contatos | `ContactAccessButton` |
-| Comprovante | Fotografar recibo ou nota e preencher valor, data e estabelecimento | Vision (reconhecimento de documento) + Foundation Models |
-| Foundation Models | Texto livre vira transação ("almoço 45 com João ontem"); resumo do mês; "Pergunte ao Cashly" com ferramentas que consultam o banco local | `LanguageModelSession`, `@Generable`, `Tool`; fallback quando `SystemLanguageModel.default` não está disponível |
-| Importação | Extratos OFX/CSV com sugestão de categoria | `fileImporter` + parser |
-| Mac | Adicionar pela barra de menus, atalhos de teclado | `MenuBarExtra`, `keyboardShortcut` |
-| Apple Watch | Complicação de saldo e gasto por voz | watchOS + App Intents |
+| Siri and Shortcuts | "Adicionar gasto", "Quanto gastei este mês?", "Quanto sobra em Mercado?", "Marcar conta como paga"; they appear in Spotlight and in the Shortcuts app with no setup | App Intents, `AppShortcutsProvider`, `AppEntity` for category, tag and profile |
+| Wallet automation | On paying with Apple Pay, Shortcuts sends the amount and merchant to "Adicionar gasto"; Cashly offers the ready-made shortcut and a walkthrough | Shortcuts "Transaction" automation + App Intent |
+| Action Button and Control Center | "Novo gasto" in one tap | `ControlWidget` + App Intent |
+| Widgets | Month balance, budget per category (`Gauge`), upcoming due dates, a "mark as paid" button; Lock Screen, StandBy, Mac and visionOS | WidgetKit, interactive widgets |
+| Live Activities | "Fatura vence hoje" with a pay action; travel mode with the tag's spending in real time | ActivityKit (local update) |
+| Notifications | Budget alerts at 80% and 100%, weekly summary, "Marcar paga" and "Adiar 1 dia" actions, due date as Time Sensitive | UserNotifications (categories and actions) |
+| Face ID | Optional lock, discreet mode that hides amounts, blur in the app switcher | LocalAuthentication |
+| Spotlight | Transactions and categories searchable in the system | `IndexedEntity` |
+| Calendar | Due dates and installments in the Calendar | EventKit (write-only access) |
+| Contacts | Pick participants from Contacts | `ContactAccessButton` |
+| Receipt | Photograph a receipt or invoice and fill in amount, date and merchant | Vision (document recognition) + Foundation Models |
+| Foundation Models | Free text becomes a transaction ("almoço 45 com João ontem"); month summary; "Pergunte ao Cashly" with tools that query the local database | `LanguageModelSession`, `@Generable`, `Tool`; fallback when `SystemLanguageModel.default` is not available |
+| Import | OFX/CSV statements with a category suggestion | `fileImporter` + parser |
+| Mac | Add from the menu bar, keyboard shortcuts | `MenuBarExtra`, `keyboardShortcut` |
+| Apple Watch | Balance complication and spending by voice | watchOS + App Intents |
 
-Fora de alcance sem servidor:
-- **Open Finance (conexão automática com bancos):** exige um agregador contratado e um backend.
-- **FinanceKit:** pelo que a documentação mostrava até agora, não cobre contas brasileiras (a confirmar).
+Out of reach without a server:
+- **Open Finance (automatic connection to banks):** requires a contracted aggregator and a backend.
+- **FinanceKit:** from what the documentation showed so far, it does not cover Brazilian accounts (to be confirmed).
 
-### Etapas da fase 9
+### Phase 9 steps
 
-| Etapa | Entrega |
+| Step | Delivery |
 | --- | --- |
-| 9.1 | Base fora da janela: App Group, `CashlyServices` (composição sem tela, com perfil e banco como parâmetros), retrato JSON do mês gravado no App Group a cada mudança — feita |
-| 9.2 | App Intents: "Adicionar gasto", "Quanto gastei este mês?", "Quanto sobra em <categoria>?", "Marcar conta como paga"; `AppEntity` de categoria, tag e perfil; `AppShortcutsProvider`; Spotlight com `IndexedEntity` — feita |
-| 9.2a | Captura de gastos (`capture.md`): `Capture` e `MerchantMemory`, schema V5, `CaptureTransactionIntent` para a automação do Wallet, notificação por captura com ações e contador no ícone — feita |
-| 9.3 | Widgets: saldo do mês, orçamento por categoria, próximos vencimentos (toque abre a conta no app); Tela Bloqueada, StandBy, Mac e visionOS — feita |
-| 9.4 | Central de Controle e Botão de Ação ("Novo gasto"); automação do Wallet com o atalho pronto e o passo a passo — feita |
-| 9.5 | Notificações com ação: alertas de orçamento em 80% e 100%, resumo semanal, "Marcar paga" e "Adiar 1 dia", vencimento Sensível ao Tempo — feita |
-| 9.6 | Face ID: bloqueio opcional, modo discreto e desfoque no seletor de apps — feita |
+| 9.1 | Base outside the window: App Group, `CashlyServices` (composition with no screen, with profile and database as parameters), JSON snapshot of the month written to the App Group on every change — done |
+| 9.2 | App Intents: "Adicionar gasto", "Quanto gastei este mês?", "Quanto sobra em <category>?", "Marcar conta como paga"; `AppEntity` for category, tag and profile; `AppShortcutsProvider`; Spotlight with `IndexedEntity` — done |
+| 9.2a | Expense capture (`capture.md`): `Capture` and `MerchantMemory`, schema V5, `CaptureTransactionIntent` for the Wallet automation, a notification per capture with actions and an icon counter — done |
+| 9.3 | Widgets: month balance, budget per category, upcoming due dates (a tap opens the bill in the app); Lock Screen, StandBy, Mac and visionOS — done |
+| 9.4 | Control Center and Action Button ("Novo gasto"); Wallet automation with the ready-made shortcut and the walkthrough — done |
+| 9.5 | Notifications with actions: budget alerts at 80% and 100%, weekly summary, "Marcar paga" and "Adiar 1 dia", Time Sensitive due date — done |
+| 9.6 | Face ID: optional lock, discreet mode and blur in the app switcher — done |
 
-## 4. Features de finanças que faltam
+## 4. Missing finance features
 
-- **Recorrências:** contas fixas, salário e assinaturas geram lançamentos e vencimentos sozinhos. O app detecta assinaturas pelo padrão de gastos e mostra "Suas assinaturas: R$ X/mês".
-- **Metas (caixinhas):** objetivo, prazo, aporte mensal sugerido e progresso. Ligam-se à gamificação e ao conteúdo.
-- **Acerto de contas:** resolve o P1 "Quem pagou" do backlog. Mostra quem deve a quem e gera a cobrança (seção 7).
-- **Contas e cartões:** saldo por conta; cartão com fechamento, vencimento e fatura; transferências. É a maior mudança de domínio e anda junto com os itens de competência e `Obligation` do backlog.
-- **Patrimônio:** saldos de investimentos informados à mão (sem cotação) e evolução do patrimônio líquido.
-- **Dívidas:** plano bola de neve ou avalanche, com data de quitação.
+- **Recurrences:** fixed bills, salary and subscriptions generate entries and due dates on their own. The app detects subscriptions by the spending pattern and shows "Suas assinaturas: R$ X/mês".
+- **Goals (savings pots):** objective, deadline, suggested monthly contribution and progress. They link to gamification and content.
+- **Settling up:** resolves the P1 "Who paid" in the backlog. Shows who owes whom and generates the charge (section 7).
+- **Accounts and cards:** balance per account; card with closing, due date and statement; transfers. It is the biggest domain change and goes together with the accrual and `Obligation` items in the backlog.
+- **Net worth:** investment balances entered by hand (no quotes) and the evolution of net worth.
+- **Debts:** snowball or avalanche plan, with a payoff date.
 
-## 5. Jornada e loja
+## 5. Journey and store
 
-Gamificação (nível, sequência, conquistas, desafios e missões) e a loja de itens comprados com dinheiro real ficam na aba Jornada. Regras, catálogo, preços e construção estão em [gamification.md](gamification.md). Antecipada para a fase 8 em 12/10/2026, junto com a assinatura.
+Gamification (level, streak, achievements, challenges and missions) and the store of items bought with real money live in the Journey tab. Rules, catalog, prices and build are in [gamification.md](gamification.md). Moved up to phase 8 on 2026-10-12, together with the subscription.
 
-## 6. Conteúdo e investimentos
+## 6. Content and investments
 
-- **Pílulas de educação financeira:**
-  - textos curtos dentro do app, opcionalmente atualizados por um arquivo remoto;
-  - trilhas: reserva de emergência, sair das dívidas, 50/30/20, primeiro investimento.
-- **Calculadoras com os dados reais:**
-  - reserva de emergência pela média de gastos dos últimos meses, o diferencial em relação a calculadoras genéricas;
-  - juros compostos;
-  - quanto guardar por mês para uma meta;
-  - CDI contra poupança, com Selic, CDI e IPCA da API pública do Banco Central (SGS, gratuita) ou digitados.
-- **Dicas a partir dos dados:** por exemplo, "Delivery subiu 30% em relação à sua média". Usam estatística local e, quando disponível, texto do Foundation Models.
-- **Cuidado regulatório:** recomendar ativos específicos é atividade regulada pela CVM (analista ou consultor credenciado). O app fica em educação e simulação, com o aviso "não é recomendação de investimento". Parcerias com corretoras só depois de análise jurídica.
+- **Financial education pills:**
+  - short texts inside the app, optionally updated by a remote file;
+  - tracks: emergency fund, getting out of debt, 50/30/20, first investment.
+- **Calculators with real data:**
+  - emergency fund from the average spending of the last months, the difference from generic calculators;
+  - compound interest;
+  - how much to save per month for a goal;
+  - CDI versus savings account, with Selic, CDI and IPCA from the Central Bank's public API (SGS, free) or typed in.
+- **Tips from the data:** for example, "Delivery subiu 30% em relação à sua média". They use local statistics and, when available, text from Foundation Models.
+- **Regulatory care:** recommending specific assets is an activity regulated by the CVM (accredited analyst or advisor). The app stays on education and simulation, with the notice "não é recomendação de investimento". Partnerships with brokers only after legal analysis.
 
-## 7. Compartilhamento de dados
+## 7. Data sharing
 
-- **Relatório do mês** como imagem ou PDF, com `ImageRenderer` + `ShareLink`.
-- **Cobrança de divisão:**
-  - mensagem pronta com o valor e um Pix Copia e Cola gerado no aparelho (BR Code estático com a chave Pix da pessoa);
-  - lembrete para cobrar de novo.
-- **Orçamento da casa compartilhado:**
-  - compartilhamento do CloudKit (`CKShare`) com parceiro ou família.
-  - **Investigar antes:** se o SwiftData já expõe o banco compartilhado. Se não, a parte compartilhada usa `NSPersistentCloudKitContainer` ou `CKSyncEngine`. É o item de maior risco desta lista.
-- **Exportação para o contador:** o CSV já existe; falta filtrar por período e categoria.
+- **Month report** as an image or PDF, with `ImageRenderer` + `ShareLink`.
+- **Split billing:**
+  - a ready message with the amount and a Pix Copia e Cola generated on the device (static BR Code with the person's Pix key);
+  - a reminder to charge again.
+- **Shared household budget:**
+  - CloudKit sharing (`CKShare`) with a partner or family.
+  - **Investigate first:** whether SwiftData already exposes the shared database. If not, the shared part uses `NSPersistentCloudKitContainer` or `CKSyncEngine`. It is the highest-risk item on this list.
+- **Export for the accountant:** the CSV already exists; filtering by period and category is missing.
 
 ## 8. Easter eggs
 
-Pequenas surpresas que reforçam a identidade retrô sem atrapalhar o uso. Todas ficam no aparelho, não afetam dados e não aparecem em fluxos de conferência ou importação.
+Small surprises that reinforce the retro identity without getting in the way of use. All stay on the device, do not affect data and do not appear in review or import flows.
 
-- **Ícones secretos:** um ícone extra no seletor que só aparece depois de algo raro, como fechar três meses seguidos dentro do orçamento ou tocar sete vezes no ícone atual em Ajustes › Ícone.
-- **Pontuação 1.000:** ao atingir a pontuação máxima, o número brilha com um efeito de SF Symbols e uma vibração curta, uma vez por mês.
-- **Datas:** confete no primeiro dia do ano, morcegos passando no Início no dia 31 de outubro, neve discreta no dia 25 de dezembro.
-- **Valores curiosos:** registrar exatamente R$ 42,00 ou R$ 1.234,56 mostra uma mensagem divertida no rodapé da transação.
-- **Cifrão do ícone:** segurar o cifrão na tela de boas-vindas faz ele girar como uma moeda.
-- **Créditos escondidos:** puxar a tela "Sobre" além do fim revela os créditos no estilo de fim de filme.
-- **Regras:** respeitar "Reduzir movimento" e "Reduzir transparência", nunca bloquear uma ação, aparecer no máximo uma vez por sessão e ter um interruptor em Ajustes › Desenvolvimento para testar.
+- **Secret icons:** an extra icon in the picker that only appears after something rare, like closing three months in a row within budget or tapping seven times on the current icon in Settings › Icon.
+- **Score of 1,000:** on reaching the maximum score, the number glows with an SF Symbols effect and a short vibration, once a month.
+- **Dates:** confetti on the first day of the year, bats passing across Home on October 31, discreet snow on December 25.
+- **Curious amounts:** logging exactly R$ 42.00 or R$ 1,234.56 shows a fun message in the transaction footer.
+- **Icon dollar sign:** holding the dollar sign on the welcome screen makes it spin like a coin.
+- **Hidden credits:** pulling the "About" screen past the end reveals the credits in end-of-movie style.
+- **Rules:** respect "Reduce Motion" and "Reduce Transparency", never block an action, appear at most once per session and have a switch in Settings › Development to test.
 
-## Ordem sugerida
+## Suggested order
 
-| Fase | Entrega | Por quê |
+| Phase | Delivery | Why |
 | --- | --- | --- |
-| 8 | **Jornada, loja e Cashly Pro:** motor de gamificação e eventos duráveis, aba Jornada, StoreKit com itens e planos, paywall com teste grátis, modo leitura após expirar, Ajustes › Cashly Pro, onboarding, TipKit (etapas em [gamification.md](gamification.md)) | É a prioridade e vai ao ar com o primeiro lançamento |
-| 9 | **Captura rápida:** App Group, composição compartilhada, App Intents, automação do Wallet, Central de Controle, widgets, notificações com ação, Face ID e modo discreto | Registrar rápido é o que mantém a pessoa no app depois do teste |
-| 10 | **Finanças essenciais:** recorrências, metas, acerto de contas com Pix | Fecha as lacunas que concorrentes já cobrem |
-| 11 | **Inteligência:** Foundation Models (texto livre, resumo, perguntas), comprovante, relatório em PDF, Live Activities | Diferencial que justifica o preço |
-| 12 | **Engajamento:** conteúdo e calculadoras (que entram na loja como itens), dicas pelos dados, easter eggs | Retenção e renovação |
-| 13 | **Expansão:** contas e cartões com fatura, orçamento compartilhado, importação OFX, Apple Watch, Mac na barra de menus | Maior esforço e risco de domínio |
+| 8 | **Journey, store and Cashly Pro:** gamification engine and durable events, Journey tab, StoreKit with items and plans, paywall with a free trial, read mode after expiring, Settings › Cashly Pro, onboarding, TipKit (steps in [gamification.md](gamification.md)) | It is the priority and goes live with the first launch |
+| 9 | **Quick capture:** App Group, shared composition, App Intents, Wallet automation, Control Center, widgets, notifications with actions, Face ID and discreet mode | Logging fast is what keeps the person in the app after the trial |
+| 10 | **Essential finances:** recurrences, goals, settling up with Pix | Closes the gaps that competitors already cover |
+| 11 | **Intelligence:** Foundation Models (free text, summary, questions), receipt, PDF report, Live Activities | A differentiator that justifies the price |
+| 12 | **Engagement:** content and calculators (which enter the store as items), tips from the data, easter eggs | Retention and renewal |
+| 13 | **Expansion:** accounts and cards with a statement, shared budget, OFX import, Apple Watch, Mac in the menu bar | Biggest effort and domain risk |

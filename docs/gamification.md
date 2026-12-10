@@ -1,213 +1,213 @@
-# Jornada e loja
+# Journey and store
 
-A Jornada transforma o hábito de cuidar do dinheiro em progresso visível: nível, sequência, conquistas e desafios. A Loja reúne os planos do Cashly Pro e itens comprados com dinheiro real (ícones, personalização, ajudas de jogo e conteúdo financeiro). Este documento define as regras, o catálogo e a construção. Decidido em 12/10/2026.
+The Journey turns the habit of looking after money into visible progress: level, streak, achievements and challenges. The Store gathers the Cashly Pro plans and items bought with real money (icons, personalization, game aids and financial content). This document defines the rules, the catalog and the build. Decided on 2026-10-12.
 
-## Princípios
+## Principles
 
-1. **Progresso vem dos dados, não de cliques.** Nível, sequência e conquistas são calculados a partir das transações, dos orçamentos e de um registro pequeno de eventos. O cálculo é uma função pura e testada, igual em todos os aparelhos.
-2. **Nunca incentivar gastar.** A sequência conta dias em que a pessoa *acompanhou* as finanças, não dias em que gastou: registrar algo ou marcar "hoje não gastei" mantém a sequência. Nenhum XP depende do valor gasto.
-3. **Sem pagar para vencer.** O que se compra é cosmético, conteúdo ou conveniência. Nível e conquistas não se compram.
-4. **Privado.** Tudo fica no aparelho e no iCloud da pessoa. Sem ranking, sem Game Center, sem terceiros. A Jornada pode ser desligada em Ajustes.
-5. **Comemorar com discrição.** Efeitos de SF Symbols, `sensoryFeedback` e uma chuva curta de moedas e notas, respeitando "Reduzir movimento".
+1. **Progress comes from data, not from taps.** Level, streak and achievements are calculated from the transactions, the budgets and a small event log. The calculation is a pure, tested function, the same on every device.
+2. **Never encourage spending.** The streak counts days on which the person *followed* their finances, not days on which they spent: logging something or marking "hoje não gastei" keeps the streak. No XP depends on the amount spent.
+3. **No paying to win.** What is bought is cosmetic, content or convenience. Level and achievements cannot be bought.
+4. **Private.** Everything stays on the device and in the person's iCloud. No ranking, no Game Center, no third parties. The Journey can be turned off in Settings.
+5. **Celebrate with restraint.** SF Symbols effects, `sensoryFeedback` and a short rain of coins and notes, respecting "Reduce Motion".
 
-## Onde fica
+## Where it lives
 
-Uma aba própria, **Jornada** (ícone `trophy`), proeminente no fim da barra, no lugar da antiga Busca (removida em 12/10/2026):
+A tab of its own, **Journey** (`trophy` icon), prominent at the end of the bar, in place of the old Search (removed on 2026-10-12):
 
-- **Topo:** título do nível em chip, "Nível n" em número grande e o XP total; dentro do grupo, "x de y XP" na cor de destaque, o XP que falta e a barra do nível entre os chips do nível atual e do próximo (preenche ao abrir); embaixo, o próximo título com uma barra de 5 segmentos (os níveis do título atual) e "faltam n níveis". Sem anel circular: o app usa barras lineares.
-- **Sequência:** chama cheia que pulsa quando o dia está feito (contorno quando ainda não está), contagem com troca numérica animada e a situação do dia logo abaixo; faixa dos últimos sete dias (chama = acompanhado, floco = coberto por congelamento, círculo vazio = perdido, tracejado = hoje ainda não) que entra em cascata; recorde e congelamentos lado a lado; a próxima marca (7, 30, 100 ou 365 dias, as conquistas de constância) com barra e os dias que faltam; e o botão "Hoje não gastei".
-- **Missões da semana:** três tarefas curtas, renovadas toda segunda; chip "feitas/3" no título, recompensa "+25 XP" sempre visível (cinza até concluir, oliva depois), barra que preenche ao abrir com "feito/meta", troca de símbolo e vibração ao concluir, e "Missões novas em n dias" no rodapé.
-- **Desafios:** sem desafio, a seção sugere três tipos (um fácil, um médio e um difícil, entre os liberados, trocando a cada semana) com símbolo na cor do tema, frase, chips de duração, dificuldade e XP, e o botão "Ver todos os desafios". O seletor é uma folha com pilha de navegação: no topo, quantos desafios existem e a regra de custo; depois uma seção por tema (Gastar menos, Limites, Hábitos, Orçamentos) com cabeçalho colorido e frase do tema, e cada tipo com símbolo, título, regra, chips e, quando não dá para começar, o motivo com cadeado; no fim, os desafios recentes (concluídos com "+XP", perdidos com "Perdido"). Tocar num tipo abre a configuração: herói com o símbolo animado, título, regra e chips; cartão de categoria (escolhida ou, em "Corte no maior gasto", a maior do mês passado) com o gasto do mês passado e, no teto, o campo de valor com a sugestão; cartão de resumo na cor do tema com a meta ("Até R$ 640 com Restaurantes neste mês"), o período ("De hoje até domingo, 18 de out."), a recompensa, o custo (grátis, troca ou sem trocas), o aviso de que encerra o desafio atual e o bloqueio; e o botão "Começar desafio" (ou "Obter trocas", que abre o item da loja na própria folha). O desafio ativo mostra símbolo e XP na cor do tema, a frase com a meta, a barra, os dias que faltam e a legenda da medida do tipo (dias sem gasto, dias acompanhados, gastos etiquetados, "R$ x de R$ y", nota…); nos desafios de gasto a barra ganha o marcador do período e o ritmo (do mês ou da semana).
-- **Conquistas:** barra geral de desbloqueadas, as três mais próximas (bloqueadas, não secretas, por progresso) com barra, "x de y" e XP, e uma grade por grupo (Primeiros passos, Constância, No azul…) com a contagem de cada grupo; bloqueadas em silhueta, as começadas tingidas na cor do nível com uma barrinha, e secretas como "?". A folha de detalhe segue o padrão dos guias (título e critério, medalhão animado em SwiftUI, até três linhas com estado, recompensa e dica, e "Concluído" com uma ação que leva à tela certa).
-- **Comemoração** (refeita em 15/10/2026): folha no padrão de guia (`GuideSheet` + `GuidePage`), com título e frase em cima, a medalha animada da conquista (`AchievementMedallion`) ou a do nível (`LevelMedallion`, número sobre o degradê), chip "+XP" só quando há XP e "Continuar"; vibração de sucesso e chuva curta de moedas e notas no fundo da folha (`MoneyRainView`, `Canvas`, 60 peças por 2,5 s: moedas douradas girando no eixo vertical com o cifrão só de frente, notas verdes balançando); sem chuva com "Reduzir movimento".
-- **Loja:** os dois planos no alto e as vitrines (destaques do mês, ícones, personalização, ajudas, conteúdo). Toque abre o item; "Ver loja" mostra tudo.
+- **Top:** the level title in a chip, "Nível n" as a big number and the total XP; inside the group, "x de y XP" in the accent color, the XP still missing and the level bar between the chips of the current and next level (it fills when opened); below, the next title with a 5-segment bar (the levels of the current title) and "faltam n níveis". No circular ring: the app uses linear bars.
+- **Streak:** a full flame that pulses when the day is done (an outline when it is not yet), a count with an animated numeric transition and the status of the day right below; a strip of the last seven days (flame = followed, snowflake = covered by a freeze, empty circle = missed, dashed = today not yet) that enters in a cascade; record and freezes side by side; the next milestone (7, 30, 100 or 365 days, the consistency achievements) with a bar and the days still missing; and the "Hoje não gastei" button.
+- **Weekly missions:** three short tasks, renewed every Monday; a "done/3" chip in the title, the "+25 XP" reward always visible (gray until completed, olive afterwards), a bar that fills when opened with "done/goal", a symbol swap and a vibration on completion, and "Missões novas em n dias" in the footer.
+- **Challenges:** with no challenge, the section suggests three types (one easy, one medium and one hard, among the unlocked ones, changing every week) with a symbol in the theme color, a sentence, chips for duration, difficulty and XP, and the "Ver todos os desafios" button. The picker is a sheet with a navigation stack: at the top, how many challenges exist and the cost rule; then one section per theme (Spend less, Limits, Habits, Budgets) with a colored header and a sentence for the theme, and each type with a symbol, title, rule, chips and, when it cannot be started, the reason with a lock; at the end, the recent challenges (completed with "+XP", lost with "Perdido"). Tapping a type opens the setup: a hero with the animated symbol, title, rule and chips; a category card (chosen or, in "Cut the biggest expense", the largest of last month) with last month's spending and, on the cap, the amount field with the suggestion; a summary card in the theme color with the goal ("Até R$ 640 com Restaurantes neste mês"), the period ("De hoje até domingo, 18 de out."), the reward, the cost (free, swap or no swaps), the notice that it ends the current challenge and the lock; and the "Começar desafio" button (or "Obter trocas", which opens the store item in the sheet itself). The active challenge shows the symbol and XP in the theme color, the sentence with the goal, the bar, the days remaining and the caption for the type's measure (days without spending, days followed, tagged expenses, "R$ x de R$ y", note…); in the spending challenges the bar gains the period marker and the pace (of the month or of the week).
+- **Achievements:** an overall bar of unlocked ones, the three closest (locked, not secret, by progress) with a bar, "x de y" and XP, and a grid per group (First steps, Consistency, In the black…) with the count of each group; locked ones as a silhouette, started ones tinted in the level color with a small bar, and secret ones as "?". The detail sheet follows the guide pattern (title and criterion, an animated medallion in SwiftUI, up to three lines with status, reward and hint, and "Concluído" with an action that leads to the right screen).
+- **Celebration** (redone on 2026-10-15): a sheet in the guide pattern (`GuideSheet` + `GuidePage`), with a title and sentence at the top, the achievement's animated medal (`AchievementMedallion`) or the level's (`LevelMedallion`, number over the gradient), a "+XP" chip only when there is XP and "Continuar"; a success vibration and a short rain of coins and notes at the back of the sheet (`MoneyRainView`, `Canvas`, 60 pieces for 2.5 s: golden coins spinning on the vertical axis with the dollar sign only from the front, green notes swaying); no rain with "Reduce Motion".
+- **Store:** the two plans at the top and the showcases (highlights of the month, icons, personalization, aids, content). A tap opens the item; "Ver loja" shows everything.
 
-No iPhone deitado e no iPad, a aba usa o `AdaptiveList` como as outras.
+On the iPhone in landscape and on the iPad, the tab uses `AdaptiveList` like the others.
 
-## Mecânicas
+## Mechanics
 
-### XP e níveis
+### XP and levels
 
-| Ação | XP | Limite |
+| Action | XP | Limit |
 | --- | --- | --- |
-| Registrar uma transação | 10 | 10 por dia |
-| Primeiro acompanhamento do dia (registro ou "hoje não gastei") | 5 | 1 por dia |
-| Criar o orçamento de uma categoria no mês | 30 | 1 por categoria e mês |
-| Fechar o mês com pontuação de saúde ≥ 895 (nível saudável, dentro do orçado) | 200 | 1 por mês |
-| Fechar o mês com pontuação 1.000 | +100 | 1 por mês |
-| Concluir um guia | 20 | 1 por guia |
-| Concluir uma missão da semana | 25 | 3 por semana |
-| Concluir um desafio | 75 a 300 | conforme o desafio |
-| Desbloquear uma conquista | 50 a 500 | conforme o nível da conquista |
+| Log a transaction | 10 | 10 per day |
+| First follow-up of the day (a log or "hoje não gastei") | 5 | 1 per day |
+| Create a category's budget for the month | 30 | 1 per category and month |
+| Close the month with a health score ≥ 895 (healthy level, within budget) | 200 | 1 per month |
+| Close the month with a score of 1,000 | +100 | 1 per month |
+| Complete a guide | 20 | 1 per guide |
+| Complete a weekly mission | 25 | 3 per week |
+| Complete a challenge | 75 to 300 | depends on the challenge |
+| Unlock an achievement | 50 to 500 | depends on the achievement's tier |
 
-- Apagar uma transação tira o XP dela, porque o XP é recalculado dos dados. Isso evita criar e apagar para subir.
-- **Níveis:** passar do nível *n* para o *n + 1* pede `50 × n × (n + 1)` XP acumulado (nível 2 com 100, nível 3 com 300). São 50 níveis, com títulos a cada 5: Iniciante, Organizado, Planejador, Estrategista, Investidor, Mestre, Lenda (e variações até o 50).
-- Subir de nível mostra uma folha curta de comemoração e pode liberar um item (por exemplo, uma moldura de avatar).
+- Deleting a transaction takes its XP away, because XP is recalculated from the data. This avoids creating and deleting to level up.
+- **Levels:** going from level *n* to *n + 1* takes `50 × n × (n + 1)` accumulated XP (level 2 at 100, level 3 at 300). There are 50 levels, with titles every 5: Beginner, Organized, Planner, Strategist, Investor, Master, Legend (and variations up to 50).
+- Leveling up shows a short celebration sheet and may unlock an item (for example, an avatar frame).
 
-### Sequência
+### Streak
 
-- Conta dias seguidos com acompanhamento: pelo menos uma transação registrada naquele dia ou o toque em "Hoje não gastei".
-- **Congelamento:** cobre um dia sem acompanhamento e é usado sozinho. A pessoa ganha 1 por mês ao manter a sequência por 14 dias e pode comprar mais na loja.
-- **Recuperar sequência:** até 48 h depois de perder, por compra na loja. O motor guarda a última sequência perdida (`Streak.restorable`) e a seção só oferece o botão enquanto ela vale.
-- **Trocas de desafio:** o primeiro desafio começado no mês é grátis; cada começo a mais no mesmo mês gasta uma troca (`GameProgress.rerolls`). Sem troca, o botão mostra cadeado e abre o item na loja.
-- Marcos de 7, 30, 100 e 365 dias viram conquistas.
+- Counts consecutive days with follow-up: at least one transaction logged that day or a tap on "Hoje não gastei".
+- **Freeze:** covers one day without follow-up and is used automatically. The person earns 1 per month by keeping the streak for 14 days and can buy more in the store.
+- **Restore streak:** up to 48 h after losing it, by a purchase in the store. The engine keeps the last lost streak (`Streak.restorable`) and the section only offers the button while it is valid.
+- **Challenge swaps:** the first challenge started in the month is free; each extra start in the same month spends one swap (`GameProgress.rerolls`). With no swap, the button shows a lock and opens the item in the store.
+- Milestones of 7, 30, 100 and 365 days become achievements.
 
-### Conquistas
+### Achievements
 
-Cerca de 40, em grupos e com níveis bronze, prata e ouro:
+About 40, in groups and with bronze, silver and gold tiers:
 
-- **Primeiros passos:** primeira transação, categoria, orçamento, tag, divisão e backup (a de importação saiu em 15/10/2026, quando importar virou Pro).
-- **Constância:** sequência de 7, 30, 100 e 365 dias.
-- **No azul:** mês no nível saudável (≥ 895); 3, 6 e 12 meses seguidos; pontuação 1.000.
-- **Volume:** 100, 500, 1.000 e 5.000 transações.
-- **Organização:** 5 tags em uso; um orçamento para cada categoria no mês; todos os guias concluídos.
-- **Juntos:** 10 e 50 despesas divididas.
-- **Cashly Pro** (15/10/2026): 1 mês (bronze), 6 meses (prata), 1 ano e 2 anos (ouro) de Pro acumulado, teste grátis incluído e com pausas no meio. Só medalha, sem XP (nível não se compra), e fora das "próximas conquistas". É a única diferença da Jornada entre grátis e Pro.
-- **Secretas:** registrar exatamente 42,00 ou 1.234,56; registrar em 31/10 ou em 1/1; registrar às 4h44. Ligam-se aos easter eggs do roadmap.
+- **First steps:** first transaction, category, budget, tag, split and backup (the import one was removed on 2026-10-15, when importing became Pro).
+- **Consistency:** a streak of 7, 30, 100 and 365 days.
+- **In the black:** a month at the healthy level (≥ 895); 3, 6 and 12 months in a row; a score of 1,000.
+- **Volume:** 100, 500, 1,000 and 5,000 transactions.
+- **Organization:** 5 tags in use; a budget for every category in the month; all guides completed.
+- **Together:** 10 and 50 split expenses.
+- **Cashly Pro** (2026-10-15): 1 month (bronze), 6 months (silver), 1 year and 2 years (gold) of accumulated Pro, free trial included and with gaps in between. Medal only, no XP (level cannot be bought), and outside the "next achievements". It is the only difference in the Journey between free and Pro.
+- **Secret:** logging exactly 42.00 or 1,234.56; logging on 10-31 or on 01-01; logging at 4:44. They link to the roadmap's easter eggs.
 
-Conquistas não dão itens de presente: a ideia do ícone "Ouro" para 365 dias de sequência caiu em 15/10/2026, quando a coleção Ouro virou exclusiva do Cashly Pro.
+Achievements do not give gift items: the idea of the "Gold" icon for a 365-day streak was dropped on 2026-10-15, when the Gold collection became exclusive to Cashly Pro.
 
-### Desafios
+### Challenges
 
-A pessoa escolhe um desafio ativo por vez. São 16 tipos em quatro temas, com duração de fim de semana, semana (sete dias a partir de hoje) ou mês, três níveis de dificuldade e XP de 75 a 300. Tudo sai dos dados que o app já tem e é recalculado a cada leitura; nada é gravado além do código do desafio.
+The person chooses one active challenge at a time. There are 16 types in four themes, lasting a weekend, a week (seven days from today) or a month, with three difficulty levels and XP from 75 to 300. Everything comes from data the app already has and is recalculated on every read; nothing is stored besides the challenge code.
 
-| Tema | Tipo (código) | Regra | Duração | Dif. | XP |
+| Theme | Type (code) | Rule | Duration | Diff. | XP |
 | --- | --- | --- | --- | --- | --- |
-| Gastar menos | Fim de semana sem gastos (`noSpendWeekend`) | Nenhum gasto no sábado e no domingo; começado no meio da semana, vale o próximo fim de semana; no domingo, só o domingo | Fim de semana | Fácil | 75 |
-| Gastar menos | Três dias tranquilos (`quietDays`) | Três dias acompanhados e sem nenhum gasto; conclui assim que chega a três | Semana | Fácil | 100 |
-| Gastar menos | Semana sem… (`noSpendWeek`) | Nenhum gasto numa categoria | Semana | Médio | 100 |
-| Gastar menos | Fim de semana mais leve (`weekendLighter`) | Média diária de sábado e domingo menor que a dos dias úteis (sem gasto no fim de semana também vale) | Semana | Médio | 150 |
-| Limites | Abaixo da sua média (`belowAverage`) | Gastar até a média semanal dos 28 dias anteriores | Semana | Médio | 150 |
-| Limites | Teto (`cap`) | Até um valor numa categoria no mês | Mês | Médio | 150 |
-| Limites | Menos que o mês passado (`lessThanLastMonth`) | Categoria abaixo do mês anterior | Mês | Médio | 150 |
-| Limites | Corte no maior gasto (`cutBiggest`) | Maior categoria do mês passado com 20% a menos | Mês | Difícil | 250 |
-| Hábitos | Sete dias de registro (`trackWeek`) | Acompanhar todos os dias | Semana | Fácil | 75 |
-| Hábitos | Semana etiquetada (`tagWeek`) | Todo gasto com etiqueta, pelo menos três | Semana | Fácil | 100 |
-| Hábitos | Registro no mesmo dia (`sameDay`) | Todos os dias acompanhados e nenhum gasto da semana registrado depois do dia em que aconteceu | Semana | Médio | 150 |
-| Hábitos | Todo dia (`everyDay`) | Acompanhar todos os dias até o fim do mês | Mês | Difícil | 300 |
-| Orçamentos | Planeje cada categoria (`planEveryCategory`) | No fim da semana, toda categoria com gasto no mês tem orçamento | Semana | Fácil | 75 |
-| Orçamentos | Semana no orçamento (`weeklyBudget`) | Gastar até 7/dias do mês do total orçado | Semana | Médio | 125 |
-| Orçamentos | Mês no azul (`blueMonth`) | Terminar no nível saudável (≥ 895) | Mês | Difícil | 200 |
-| Orçamentos | Todos os orçamentos no azul (`allBudgetsBlue`) | Nenhuma categoria orçada passa do valor | Mês | Difícil | 250 |
+| Spend less | Spend-free weekend (`noSpendWeekend`) | No spending on Saturday and Sunday; started mid-week, it counts for the next weekend; on Sunday, only Sunday | Weekend | Easy | 75 |
+| Spend less | Three quiet days (`quietDays`) | Three days followed with no spending at all; completes as soon as it reaches three | Week | Easy | 100 |
+| Spend less | Week without… (`noSpendWeek`) | No spending in one category | Week | Medium | 100 |
+| Spend less | Lighter weekend (`weekendLighter`) | Daily average on Saturday and Sunday lower than on weekdays (no spending on the weekend also counts) | Week | Medium | 150 |
+| Limits | Below your average (`belowAverage`) | Spend up to the weekly average of the previous 28 days | Week | Medium | 150 |
+| Limits | Cap (`cap`) | Up to an amount in one category in the month | Month | Medium | 150 |
+| Limits | Less than last month (`lessThanLastMonth`) | Category below the previous month | Month | Medium | 150 |
+| Limits | Cut the biggest expense (`cutBiggest`) | Last month's largest category with 20% less | Month | Hard | 250 |
+| Habits | Seven days of logging (`trackWeek`) | Follow up every day | Week | Easy | 75 |
+| Habits | Tagged week (`tagWeek`) | Every expense with a tag, at least three | Week | Easy | 100 |
+| Habits | Same-day logging (`sameDay`) | Every day followed and no expense of the week logged after the day it happened | Week | Medium | 150 |
+| Habits | Every day (`everyDay`) | Follow up every day until the end of the month | Month | Hard | 300 |
+| Budgets | Plan every category (`planEveryCategory`) | At the end of the week, every category with spending in the month has a budget | Week | Easy | 75 |
+| Budgets | Week within budget (`weeklyBudget`) | Spend up to 7/days-of-the-month of the total budgeted | Week | Medium | 125 |
+| Budgets | Month in the black (`blueMonth`) | Finish at the healthy level (≥ 895) | Month | Hard | 200 |
+| Budgets | All budgets in the black (`allBudgetsBlue`) | No budgeted category goes over its amount | Month | Hard | 250 |
 
-- **Código.** O evento `challengeStarted` guarda `tipo|categoria|limite`. Os cinco tipos antigos mantêm o mesmo código e o mesmo XP; códigos desconhecidos são ignorados.
-- **Avaliação.** `ChallengeRun` calcula o período (`Challenge.Kind.period`), a situação (ativo com progresso, concluído, perdido, abandonado) e a medida (`ChallengeMeasure`: valor, alvo e unidade). Os de limite perdem assim que passam do alvo; os de contagem (dias tranquilos) concluem ao chegar ao alvo; os demais se decidem no fim do período. Conta o gasto com data dentro do período até o fim do dia de hoje (um gasto lançado para mais tarde hoje já conta), no fuso do aparelho; a meia-noite seguinte ao período já fica de fora.
-- **Bloqueios.** `ChallengeHints` (no `GameProgress`) diz o que falta para cada tipo: categoria, semanas de histórico, gasto no mês passado, orçamento no mês, etiqueta ou "todas as categorias já têm orçamento". Também traz a média mensal por categoria (base da sugestão do teto, 90% arredondado para baixo), o gasto do mês passado por categoria, a média semanal e a parte semanal do orçamento.
-- **Recentes.** `GameProgress.recentChallenges` lista os cinco últimos concluídos ou perdidos, do mais novo para o mais antigo.
+- **Code.** The `challengeStarted` event stores `tipo|categoria|limite`. The five old types keep the same code and the same XP; unknown codes are ignored.
+- **Evaluation.** `ChallengeRun` calculates the period (`Challenge.Kind.period`), the status (active with progress, completed, lost, abandoned) and the measure (`ChallengeMeasure`: value, target and unit). Limit challenges are lost as soon as they pass the target; count challenges (quiet days) complete on reaching the target; the rest are decided at the end of the period. It counts spending dated within the period up to the end of today (an expense entered for later today already counts), in the device's time zone; the midnight after the period is left out.
+- **Locks.** `ChallengeHints` (in `GameProgress`) says what is missing for each type: category, weeks of history, spending last month, a budget in the month, a tag or "every category already has a budget". It also carries the monthly average per category (the basis for the cap suggestion, 90% rounded down), last month's spending per category, the weekly average and the weekly part of the budget.
+- **Recent.** `GameProgress.recentChallenges` lists the last five completed or lost, from newest to oldest.
 
-Desafios temáticos extras (Natal no azul, Férias planejadas, Volta às aulas) vêm em pacotes da loja.
+Extra themed challenges (Christmas in the black, Planned holidays, Back to school) come in store packs.
 
-### Missões da semana
+### Weekly missions
 
-Três por semana, sorteadas de forma determinística pela semana e pelo perfil (o mesmo resultado em todos os aparelhos). Exemplos: registrar 5 transações, revisar os orçamentos, usar uma tag, conferir a previsão do mês, fazer um backup.
+Three per week, drawn deterministically from the week and the profile (the same result on every device). Examples: log 5 transactions, review the budgets, use a tag, check the month's forecast, make a backup.
 
-### Por perfil
+### Per profile
 
-O Cashly tem vários perfis por aparelho. A Jornada (XP, sequência, conquistas, desafios) é de cada perfil. As compras pertencem ao Apple ID e valem para todos os perfis do aparelho.
+Cashly has several profiles per device. The Journey (XP, streak, achievements, challenges) belongs to each profile. Purchases belong to the Apple ID and apply to every profile on the device.
 
-## Loja
+## Store
 
-### Regras
+### Rules
 
-- Itens são compras no app com dinheiro real: **não consumíveis** para o que é permanente e **consumíveis** para ajudas de jogo.
-- O que foi comprado é da pessoa para sempre e funciona com ou sem assinatura. Desde 15/10/2026 a Jornada é igual com ou sem o Pro (ver [subscription.md](subscription.md)), e ícones, cores e conteúdos comprados continuam usáveis.
-- Compartilhamento Familiar ligado nos não consumíveis.
-- Botão "Restaurar compras" na loja e em Ajustes › Cashly Pro.
-- **Onde a loja aparece** (desde 15/10/2026): o fim da Jornada ("Ver a loja") e a sacola na barra da Jornada e do Início; a linha "Loja" no topo dos Ajustes, encontrada também pela busca (ícones, cores, avatares); "Ver a loja" no fim de Aparência, Ícone do app e das fotos do perfil; o botão secundário "Ver a loja" na folha de conquista, aberto só depois que ela fecha; e o card "Da loja" no Início com o item do mês (`ShopCatalog.spotlight`: o pacote sazonal do mês ou, nos outros meses, um pacote permanente que a pessoa ainda não tem), dispensável até o mês seguinte. Itens bloqueados continuam abrindo a folha do próprio item.
-- Itens sem conteúdo pronto (molduras e sons) ficam com `isAvailable = false` e fora das vitrines até existirem; os produtos já estão no App Store Connect e no `Cashly.storekit`.
-- Os preços abaixo estão em reais, já revisados para cima em 12/10/2026 (mais que o dobro da primeira proposta). Os valores finais saem dos níveis de preço do App Store Connect.
+- Items are in-app purchases with real money: **non-consumables** for what is permanent and **consumables** for game aids.
+- What was bought belongs to the person forever and works with or without a subscription. Since 2026-10-15 the Journey is the same with or without Pro (see [subscription.md](subscription.md)), and purchased icons, colors and content remain usable.
+- Family Sharing turned on for the non-consumables.
+- A "Restaurar compras" button in the store and in Settings › Cashly Pro.
+- **Where the store appears** (since 2026-10-15): the end of the Journey ("Ver a loja") and the bag in the Journey and Home bar; the "Loja" row at the top of Settings, also found by search (icons, colors, avatars); "Ver a loja" at the end of Appearance, App Icon and profile photos; the secondary "Ver a loja" button in the achievement sheet, opened only after it closes; and the "Da loja" card on Home with the item of the month (`ShopCatalog.spotlight`: the month's seasonal pack or, in other months, a permanent pack the person does not yet have), dismissible until the next month. Locked items keep opening the item's own sheet.
+- Items with no content ready (frames and sounds) stay with `isAvailable = false` and out of the showcases until they exist; the products are already in App Store Connect and in `Cashly.storekit`.
+- The prices below are in reais, already revised upward on 2026-10-12 (more than double the first proposal). The final values come from the App Store Connect price tiers.
 
-### Catálogo
+### Catalog
 
-**Planos**
+**Plans**
 
-| Item | Tipo | Produto | Preço |
+| Item | Type | Product | Price |
 | --- | --- | --- | --- |
-| Cashly Pro Mensal | assinatura | `cashly.pro.monthly` | R$ 14,90/mês, 7 dias grátis |
-| Cashly Pro Anual | assinatura | `cashly.pro.yearly` | R$ 99,90/ano, 7 dias grátis |
+| Cashly Pro Monthly | subscription | `cashly.pro.monthly` | R$ 14.90/month, 7 days free |
+| Cashly Pro Yearly | subscription | `cashly.pro.yearly` | R$ 99.90/year, 7 days free |
 
-**Ícones do app.** Clássico e Cores continuam grátis.
+**App icons.** Classic and Colors stay free.
 
-| Item | Produto | Preço |
+| Item | Product | Price |
 | --- | --- | --- |
-| Moda, Países, Esportes, Anos 80, Verão, Carnaval, Festa Junina, Halloween, Natal (um pacote cada) | `cashly.icons.<coleção>` | R$ 11,90 |
-| Todos os ícones, inclusive os que vierem depois | `cashly.icons.all` | R$ 44,90 |
+| Fashion, Countries, Sports, 80s, Summer, Carnival, Festa Junina, Halloween, Christmas (one pack each) | `cashly.icons.<coleção>` | R$ 11.90 |
+| All icons, including the ones that come later | `cashly.icons.all` | R$ 44.90 |
 
-**Avatares ilustrados** (ipaslogo.com; Gatos, Cachorros e Floresta são grátis)
+**Illustrated avatars** (ipaslogo.com; Cats, Dogs and Forest are free)
 
-| Item | Produto | Preço |
+| Item | Product | Price |
 | --- | --- | --- |
-| Fazenda, Oceano, Aves, Selva, Bichinhos, Fantasia (uma seção de 20 a 24 cada) | `cashly.avatars.<seção>` | R$ 9,90 |
-| Todos os avatares, inclusive as seções que vierem depois | `cashly.avatars.all` | R$ 34,90 |
+| Farm, Ocean, Birds, Jungle, Critters, Fantasy (one section of 20 to 24 each) | `cashly.avatars.<seção>` | R$ 9.90 |
+| All avatars, including the sections that come later | `cashly.avatars.all` | R$ 34.90 |
 
-**Personalização**
+**Personalization**
 
-| Item | Produto | Preço |
+| Item | Product | Price |
 | --- | --- | --- |
-| Cores metálicas de destaque (Ouro, Prata, Bronze, Cobre) | `cashly.accent.metallic` | R$ 11,90 |
-| Cores neon de destaque | `cashly.accent.neon` | R$ 11,90 |
-| Molduras de avatar (6) | `cashly.avatar.frames` | R$ 11,90 |
-| Sons e vibrações (caixa registradora ao salvar, moeda ao concluir) | `cashly.sounds` | R$ 7,90 |
+| Metallic accent colors (Gold, Silver, Bronze, Copper) | `cashly.accent.metallic` | R$ 11.90 |
+| Neon accent colors | `cashly.accent.neon` | R$ 11.90 |
+| Avatar frames (6) | `cashly.avatar.frames` | R$ 11.90 |
+| Sounds and vibrations (cash register on save, coin on completion) | `cashly.sounds` | R$ 7.90 |
 
-**Ajudas de jogo** (consumíveis)
+**Game aids** (consumables)
 
-| Item | Produto | Preço |
+| Item | Product | Price |
 | --- | --- | --- |
-| 3 congelamentos de sequência | `cashly.freeze.3` | R$ 6,90 |
-| 10 congelamentos de sequência | `cashly.freeze.10` | R$ 16,90 |
-| Recuperar sequência perdida (até 48 h) | `cashly.streak.restore` | R$ 9,90 |
-| 3 trocas de desafio | `cashly.challenge.reroll` | R$ 4,90 |
+| 3 streak freezes | `cashly.freeze.3` | R$ 6.90 |
+| 10 streak freezes | `cashly.freeze.10` | R$ 16.90 |
+| Restore a lost streak (up to 48 h) | `cashly.streak.restore` | R$ 9.90 |
+| 3 challenge swaps | `cashly.challenge.reroll` | R$ 4.90 |
 
-**Conteúdo financeiro.** Entra na loja conforme o conteúdo da fase 12 fica pronto; a primeira versão da loja sai com ícones, personalização e ajudas.
+**Financial content.** Enters the store as phase 12's content becomes ready; the first version of the store ships with icons, personalization and aids.
 
-| Item | Produto | Preço |
+| Item | Product | Price |
 | --- | --- | --- |
-| Trilhas: Reserva de emergência, Sair das dívidas, 50/30/20, Primeiro investimento | `cashly.trail.<tema>` | R$ 22,90 cada |
-| Todas as trilhas | `cashly.trails.all` | R$ 59,90 |
-| Calculadoras avançadas (aposentadoria, financiamento SAC e Price, CET) | `cashly.calculators` | R$ 19,90 |
-| Modelos de orçamento (universitário, família, casal, autônomo/MEI, viagem): criam categorias e orçamentos prontos | `cashly.templates` | R$ 11,90 |
-| Pacotes de desafios temáticos | `cashly.challenges.<tema>` | R$ 9,90 |
+| Tracks: Emergency fund, Getting out of debt, 50/30/20, First investment | `cashly.trail.<tema>` | R$ 22.90 each |
+| All tracks | `cashly.trails.all` | R$ 59.90 |
+| Advanced calculators (retirement, SAC and Price financing, CET) | `cashly.calculators` | R$ 19.90 |
+| Budget templates (student, family, couple, freelancer/MEI, travel): create ready-made categories and budgets | `cashly.templates` | R$ 11.90 |
+| Themed challenge packs | `cashly.challenges.<tema>` | R$ 9.90 |
 
-**Outras ideias**
+**Other ideas**
 
-- **Gorjeta ao desenvolvedor:** "Pague um café", em três valores consumíveis (`cashly.tip.small`, `.medium`, `.large`: R$ 9,90, R$ 19,90 e R$ 49,90). Simples, comum na App Store e sem efeito no app além de um agradecimento.
-- **Cofrinho, o mascote:** um porquinho que evolui com a sequência e o nível e veste acessórios comprados na loja. Esforço maior; fica para depois da primeira versão.
-- **Retrospectiva do ano ("Cashly Wrapped"):** resumo anual compartilhável. Sugestão: incluir no Pro, porque ajuda na renovação anual.
-- **Skins de widget:** vitrines para os widgets da fase 9.
-- **XP em dobro por uma semana:** deixado de fora de propósito, porque vende progresso, o que vai contra o princípio 3.
+- **Tip for the developer:** "Pague um café", in three consumable amounts (`cashly.tip.small`, `.medium`, `.large`: R$ 9.90, R$ 19.90 and R$ 49.90). Simple, common on the App Store and with no effect in the app besides a thank-you.
+- **Cofrinho, the mascot:** a piggy bank that evolves with the streak and level and wears accessories bought in the store. Bigger effort; left for after the first version.
+- **Year in review ("Cashly Wrapped"):** a shareable yearly summary. Suggestion: include it in Pro, because it helps the yearly renewal.
+- **Widget skins:** showcases for phase 9's widgets.
+- **Double XP for a week:** left out on purpose, because it sells progress, which goes against principle 3.
 
-## Construção
+## Build
 
-### Camadas
+### Layers
 
-| Peça | Onde | O que faz |
+| Piece | Where | What it does |
 | --- | --- | --- |
-| `CashlyGame` | target novo, depende de `CashlyDomain` e `CashlyAnalytics` | Motor puro: `GameSnapshot` (transações, orçamentos, saúde por mês, eventos), `GameEngine.progress(_:) -> GameProgress` com XP, nível, sequência, conquistas, missões e desafios. Testado como o `CashlyAnalytics`. |
-| Domínio | `CashlyDomain` | `GameEvent` (marcou "não gastei", concluiu guia, escolheu desafio, usou congelamento, compra creditada), `ShopItem`, `ShopCatalog`, `Entitlement` (teste, ativo, expirado), `EntitlementProviding` e `PurchaseProviding`. |
-| Dados | `CashlyData` | Schema V4 com `GameEventEntity` sincronizada pelo CloudKit, mais o repositório e a origem do `GameSnapshot`. Resolve o item "Eventos de negócio duráveis" do backlog. |
-| Loja | target `FeatureStore` | `StoreModel` (`@Observable`): produtos, compra, `Transaction.updates`, `currentEntitlements` (itens e Pro), crédito único de consumíveis pelo `transaction.id` e restauração. Paywall com `SubscriptionStoreView` (`PaywallScreen`). |
-| Jornada | target `FeatureJourney` | `JourneyModel` e as telas: topo, missões, desafios, conquistas e loja. |
-| Bloqueios | `FeatureCore` | `ProAccess` no ambiente (`\.pro`): `canWrite` e `perform { }` nas ações de escrita abrem o paywall sem assinatura; as rotas de editor são barradas na `MainScreen`. `ShopAccess` no ambiente (`\.shop`) diz o que já é da pessoa e abre a folha do item (`CashlyNavigation.shopItem`). Ícones e cores metálicas/neon (`PremiumColor`) mostram cadeado e abrem o item na loja. |
+| `CashlyGame` | new target, depends on `CashlyDomain` and `CashlyAnalytics` | Pure engine: `GameSnapshot` (transactions, budgets, health per month, events), `GameEngine.progress(_:) -> GameProgress` with XP, level, streak, achievements, missions and challenges. Tested like `CashlyAnalytics`. |
+| Domain | `CashlyDomain` | `GameEvent` (marked "não gastei", completed a guide, chose a challenge, used a freeze, purchase credited), `ShopItem`, `ShopCatalog`, `Entitlement` (trial, active, expired), `EntitlementProviding` and `PurchaseProviding`. |
+| Data | `CashlyData` | Schema V4 with `GameEventEntity` synced by CloudKit, plus the repository and the source of the `GameSnapshot`. Resolves the "Durable business events" backlog item. |
+| Store | `FeatureStore` target | `StoreModel` (`@Observable`): products, purchase, `Transaction.updates`, `currentEntitlements` (items and Pro), one-time credit of consumables by `transaction.id` and restore. Paywall with `SubscriptionStoreView` (`PaywallScreen`). |
+| Journey | `FeatureJourney` target | `JourneyModel` and the screens: top, missions, challenges, achievements and store. |
+| Locks | `FeatureCore` | `ProAccess` in the environment (`\.pro`): `canWrite` and `perform { }` in the write actions open the paywall without a subscription; editor routes are blocked in `MainScreen`. `ShopAccess` in the environment (`\.shop`) says what already belongs to the person and opens the item's sheet (`CashlyNavigation.shopItem`). Icons and metallic/neon colors (`PremiumColor`) show a lock and open the item in the store. |
 
-### Testes
+### Tests
 
-- **Motor:** XP, níveis, sequência com congelamento, limites diários, conquistas e desafios contra retratos fixos.
-- **Loja:** `StoreModel` com um `StoreClient` falso para compra, restauração, reembolso e crédito único de consumíveis; o `Cashly.storekit` tem todos os produtos para o simulador. `SKTestSession` só funciona em testes hospedados pelo app (ver backlog).
-- **Entitlement:** teste, ativo, expirado e reembolsado com um provedor falso.
+- **Engine:** XP, levels, streak with freeze, daily limits, achievements and challenges against fixed snapshots.
+- **Store:** `StoreModel` with a fake `StoreClient` for purchase, restore, refund and one-time credit of consumables; `Cashly.storekit` has all the products for the simulator. `SKTestSession` only works in tests hosted by the app (see backlog).
+- **Entitlement:** trial, active, expired and refunded with a fake provider.
 
-### O que fica com você (App Store Connect)
+### What stays with you (App Store Connect)
 
-- Contrato de apps pagos, dados bancários e fiscais.
-- Grupo de assinatura com os dois planos e o teste de 7 dias.
-- Os produtos da tabela acima, com nomes e descrições nos 10 idiomas, capturas para a revisão e o Compartilhamento Familiar nos não consumíveis.
+- Paid apps agreement, banking and tax details.
+- Subscription group with the two plans and the 7-day trial.
+- The products in the table above, with names and descriptions in the 10 languages, screenshots for review and Family Sharing on the non-consumables.
 
-## Ordem de entrega
+## Delivery order
 
-| Etapa | Entrega |
+| Step | Delivery |
 | --- | --- |
-| 8.1 | Motor `CashlyGame`, eventos duráveis (schema V4) e testes — feita |
-| 8.2 | Aba Jornada: nível, sequência, "hoje não gastei", missões, desafios, conquistas e comemorações — feita |
-| 8.3 | StoreKit: `StoreModel`, catálogo, `Cashly.storekit`, compras, restauração e crédito de consumíveis — feita |
-| 8.4 | Loja na Jornada e itens bloqueados nos Ajustes (ícones e cores) — feita |
-| 8.5 | Cashly Pro: `Entitlement`, paywall, teste grátis, modo leitura, Ajustes › Cashly Pro, oferta no fim do onboarding — feita |
-| 8.6 | TipKit e documentação — feita |
+| 8.1 | `CashlyGame` engine, durable events (schema V4) and tests — done |
+| 8.2 | Journey tab: level, streak, "hoje não gastei", missions, challenges, achievements and celebrations — done |
+| 8.3 | StoreKit: `StoreModel`, catalog, `Cashly.storekit`, purchases, restore and consumable credit — done |
+| 8.4 | Store in the Journey and locked items in Settings (icons and colors) — done |
+| 8.5 | Cashly Pro: `Entitlement`, paywall, free trial, read-only mode, Settings › Cashly Pro, offer at the end of onboarding — done |
+| 8.6 | TipKit and documentation — done |
